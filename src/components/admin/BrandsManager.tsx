@@ -1,0 +1,294 @@
+"use client";
+
+import { useState } from "react";
+import { slugify } from "@/lib/admin-utils";
+import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
+import { useToast } from "@/components/admin/ToastProvider";
+
+export interface BrandRow {
+  id: string;
+  name: string;
+  slug: string;
+  logoUrl: string | null;
+  _count: {
+    products: number;
+  };
+}
+
+interface BrandsManagerProps {
+  initialBrands: BrandRow[];
+}
+
+export function BrandsManager({ initialBrands }: BrandsManagerProps) {
+  const toast = useToast();
+  const [brands, setBrands] = useState<BrandRow[]>(initialBrands);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [name, setName] = useState("");
+  const [slug, setSlug] = useState("");
+  const [slugTouched, setSlugTouched] = useState(false);
+  const [logoUrl, setLogoUrl] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<BrandRow | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
+  function resetForm() {
+    setEditingId(null);
+    setName("");
+    setSlug("");
+    setSlugTouched(false);
+    setLogoUrl("");
+  }
+
+  function startEdit(brand: BrandRow) {
+    setEditingId(brand.id);
+    setName(brand.name);
+    setSlug(brand.slug);
+    setSlugTouched(true);
+    setLogoUrl(brand.logoUrl ?? "");
+  }
+
+  async function refreshBrands() {
+    const res = await fetch("/api/admin/brands");
+    const data = await res.json();
+    if (res.ok && Array.isArray(data.brands)) {
+      setBrands(data.brands);
+    }
+  }
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setSaving(true);
+
+    try {
+      const payload = {
+        name,
+        slug: slug || slugify(name),
+        logoUrl,
+      };
+      const url = editingId ? `/api/admin/brands/${editingId}` : "/api/admin/brands";
+      const method = editingId ? "PATCH" : "POST";
+
+      const res = await fetch(url, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        toast.error(data.error ?? "Failed to save brand.");
+        return;
+      }
+
+      await refreshBrands();
+      toast.success(editingId ? "Brand updated." : "Brand created.");
+      resetForm();
+    } catch {
+      toast.error("Network error while saving brand.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function confirmDelete() {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      const res = await fetch(`/api/admin/brands/${deleteTarget.id}`, {
+        method: "DELETE",
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        toast.error(data.error ?? "Failed to delete brand.");
+      } else {
+        toast.success(`Deleted brand "${deleteTarget.name}".`);
+        if (editingId === deleteTarget.id) resetForm();
+        await refreshBrands();
+      }
+    } catch {
+      toast.error("Network error while deleting brand.");
+    } finally {
+      setDeleting(false);
+      setDeleteTarget(null);
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">Brands</h1>
+        <p className="mt-1 text-sm text-zinc-500">
+          Manage product brands (e.g., Anker, Ugreen, Xiaomi, Apple) used across catalog
+          filters and product pages.
+        </p>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-12">
+        <section className="rounded-xl border border-zinc-200 bg-white p-5 shadow-xs lg:col-span-5">
+          <div className="flex items-center justify-between">
+            <h2 className="text-base font-semibold text-zinc-900">
+              {editingId ? "Edit Brand" : "New Brand"}
+            </h2>
+            {editingId && (
+              <button
+                type="button"
+                onClick={resetForm}
+                className="text-xs font-medium text-zinc-500 hover:text-zinc-900"
+              >
+                Cancel edit
+              </button>
+            )}
+          </div>
+
+          <form onSubmit={handleSubmit} className="mt-4 space-y-4">
+            <div>
+              <label htmlFor="brand-name" className="mb-1 block text-sm font-medium text-zinc-700">
+                Name *
+              </label>
+              <input
+                id="brand-name"
+                type="text"
+                required
+                value={name}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setName(val);
+                  if (!slugTouched) setSlug(slugify(val));
+                }}
+                placeholder="e.g. Anker"
+                className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-900 outline-none focus:border-zinc-900"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="brand-slug" className="mb-1 block text-sm font-medium text-zinc-700">
+                Slug *
+              </label>
+              <input
+                id="brand-slug"
+                type="text"
+                required
+                value={slug}
+                onChange={(e) => {
+                  setSlugTouched(true);
+                  setSlug(e.target.value);
+                }}
+                placeholder="anker"
+                className="w-full rounded-lg border border-zinc-300 px-3 py-2 font-mono text-sm text-zinc-900 outline-none focus:border-zinc-900"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="brand-logo" className="mb-1 block text-sm font-medium text-zinc-700">
+                Logo URL
+              </label>
+              <input
+                id="brand-logo"
+                type="url"
+                value={logoUrl}
+                onChange={(e) => setLogoUrl(e.target.value)}
+                placeholder="https://res.cloudinary.com/..."
+                className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-900 outline-none focus:border-zinc-900"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={saving}
+              className="w-full rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800 disabled:opacity-50"
+            >
+              {saving ? "Saving..." : editingId ? "Update Brand" : "Create Brand"}
+            </button>
+          </form>
+        </section>
+
+        <section className="rounded-xl border border-zinc-200 bg-white shadow-xs lg:col-span-7">
+          <div className="border-b border-zinc-200 px-5 py-4">
+            <h2 className="text-base font-semibold text-zinc-900">
+              All Brands ({brands.length})
+            </h2>
+          </div>
+
+          <div
+            tabIndex={0}
+            role="region"
+            aria-label="Brands list"
+            className="max-h-[480px] overflow-auto"
+          >
+            <table className="w-full border-collapse text-left text-sm">
+              <thead className="sticky top-0 z-10 border-b border-zinc-200 bg-zinc-50 text-xs font-semibold uppercase tracking-wider text-zinc-500">
+                <tr>
+                  <th className="px-4 py-3">Brand</th>
+                  <th className="px-4 py-3">Slug</th>
+                  <th className="px-4 py-3">Products</th>
+                  <th className="px-4 py-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-zinc-100">
+                {brands.length === 0 ? (
+                  <tr>
+                    <td colSpan={4} className="px-4 py-8 text-center text-zinc-500">
+                      No brands found.
+                    </td>
+                  </tr>
+                ) : (
+                  brands.map((brand) => (
+                    <tr key={brand.id} className="hover:bg-zinc-50/70">
+                      <td className="px-4 py-3 font-medium text-zinc-900">
+                        <div className="flex items-center gap-2.5">
+                          {brand.logoUrl ? (
+                            <img
+                              src={brand.logoUrl}
+                              alt={`${brand.name} logo`}
+                              className="h-7 w-7 rounded border border-zinc-200 object-contain bg-white"
+                            />
+                          ) : (
+                            <div className="flex h-7 w-7 items-center justify-center rounded border border-zinc-200 bg-zinc-100 text-xs font-semibold text-zinc-500">
+                              {brand.name.slice(0, 1).toUpperCase()}
+                            </div>
+                          )}
+                          <span>{brand.name}</span>
+                        </div>
+                      </td>
+                      <td className="px-4 py-3 font-mono text-xs text-zinc-600">
+                        {brand.slug}
+                      </td>
+                      <td className="px-4 py-3 text-zinc-700">{brand._count.products}</td>
+                      <td className="px-4 py-3 text-right">
+                        <div className="flex justify-end gap-2">
+                          <button
+                            type="button"
+                            onClick={() => startEdit(brand)}
+                            className="rounded border border-zinc-200 px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-100"
+                          >
+                            Edit
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setDeleteTarget(brand)}
+                            className="rounded border border-red-200 px-2.5 py-1 text-xs font-medium text-red-600 hover:bg-red-50"
+                          >
+                            Delete
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        title="Delete Brand"
+        description={`Are you sure you want to delete "${deleteTarget?.name ?? ""}"?`}
+        confirmLabel="Delete Brand"
+        loading={deleting}
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={confirmDelete}
+      />
+    </div>
+  );
+}
