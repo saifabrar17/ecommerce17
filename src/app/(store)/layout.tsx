@@ -1,0 +1,23 @@
+import { Suspense } from "react";
+import { ToastProvider } from "@/components/admin/ToastProvider";
+import { CompareProvider } from "@/components/store/CompareProvider";
+import { CompareTray } from "@/components/store/CompareTray";
+import { StoreHeader } from "@/components/store/StoreHeader";
+import { StoreFooter } from "@/components/store/StoreFooter";
+
+export default function StoreLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <ToastProvider>
+      <CompareProvider>
+        <div className="flex min-h-screen flex-col bg-zinc-50 font-sans text-zinc-900">
+          <StoreHeader />
+          <main className="flex-1">{children}</main>
+          <StoreFooter />
+          <Suspense fallback={null}>
+            <CompareTray />
+          </Suspense>
+        </div>
+      </CompareProvider>
+    </ToastProvider>
+  );
+}

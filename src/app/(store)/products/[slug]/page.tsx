@@ -1,0 +1,478 @@
+import { Suspense } from "react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getProductBySlug, getRelatedProducts } from "@/lib/store-queries";
+import { ProductDetailClient } from "@/components/store/ProductDetailClient";
+import { ProductCard } from "@/components/store/ProductCard";
+import { RecentlyViewed } from "@/components/store/RecentlyViewed";
+import type { PublicSpecRow } from "@/lib/store-types";
+
+export async function generateMetadata(
+  props: PageProps<"/products/[slug]">
+): Promise<Metadata> {
+  const { slug } = await props.params;
+  const product = await getProductBySlug(slug);
+
+  if (!product) {
+    return {
+      title: "Product Not Found",
+    };
+  }
+
+  return {
+    title: `${product.name} — ${product.brand.name}`,
+    description:
+      product.keyFeatures.slice(0, 3).join(" · ") ||
+      product.description.slice(0, 160),
+  };
+}
+
+function groupSpecs(specs: PublicSpecRow[]): Array<[string, PublicSpecRow[]]> {
+  const map = new Map<string, PublicSpecRow[]>();
+  for (const row of specs) {
+    const existing = map.get(row.group);
+    if (existing) {
+      existing.push(row);
+    } else {
+      map.set(row.group, [row]);
+    }
+  }
+  return Array.from(map.entries());
+}
+
+function StarRow({ rating }: { rating: number }) {
+  return (
+    <span className="inline-flex items-center gap-0.5 text-sm" aria-label={`${rating} out of 5 stars`}>
+      {[1, 2, 3, 4, 5].map((n) => (
+        <span
+          key={n}
+          className={n <= Math.round(rating) ? "text-amber-500" : "text-zinc-300"}
+          aria-hidden="true"
+        >
+          &#9733;
+        </span>
+      ))}
+    </span>
+  );
+}
+
+async function ProductDetailContent({
+  params,
+}: {
+  params: PageProps<"/products/[slug]">["params"];
+}) {
+  const { slug } = await params;
+  const product = await getProductBySlug(slug);
+
+  if (!product) {
+    notFound();
+  }
+
+  const relatedProducts = await getRelatedProducts(
+    product.id,
+    product.category.id,
+    product.brand.id,
+    4
+  );
+
+  const groupedSpecs = groupSpecs(product.specs);
+  const primaryImageUrl =
+    product.media.find((m) => m.type === "IMAGE")?.url ?? null;
+
+  return (
+    <div className="mx-auto max-w-7xl space-y-12 px-4 py-6 sm:px-6 sm:py-8">
+      {/* Breadcrumbs */}
+      <nav aria-label="Breadcrumb" className="text-xs text-zinc-500">
+        <ol className="flex flex-wrap items-center gap-1.5">
+          <li>
+            <Link href="/" className="hover:text-zinc-900">
+              Home
+            </Link>
+          </li>
+          <li aria-hidden="true">/</li>
+          <li>
+            <Link href="/products" className="hover:text-zinc-900">
+              Products
+            </Link>
+          </li>
+          <li aria-hidden="true">/</li>
+          <li>
+            <Link
+              href={`/products?category=${encodeURIComponent(product.category.slug)}`}
+              className="hover:text-zinc-900"
+            >
+              {product.category.name}
+            </Link>
+          </li>
+          <li aria-hidden="true">/</li>
+          <li className="truncate font-medium text-zinc-900">{product.name}</li>
+        </ol>
+      </nav>
+
+      {/* Above the Fold */}
+      <ProductDetailClient product={product} />
+
+      {/* Below the Fold: Detailed Info & Specifications */}
+      <section
+        aria-labelledby="specs-heading"
+        className="grid gap-8 border-t border-zinc-200 pt-10 lg:grid-cols-12"
+      >
+        <div className="space-y-4 lg:col-span-7">
+          <h2
+            id="specs-heading"
+            className="text-xl font-bold tracking-tight text-zinc-900"
+          >
+            Specifications
+          </h2>
+
+          {groupedSpecs.length > 0 ? (
+            <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white">
+              <table className="w-full border-collapse text-sm">
+                <caption className="sr-only">
+                  Technical specifications for {product.name}
+                </caption>
+                <tbody className="divide-y divide-zinc-100">
+                  {groupedSpecs.map(([groupName, rows]) => (
+                    <GroupRows
+                      key={groupName}
+                      groupName={groupName}
+                      rows={rows}
+                    />
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <div className="rounded-2xl border border-zinc-200 bg-white p-6 text-sm text-zinc-600">
+              Detailed specifications are being updated for this listing.
+            </div>
+          )}
+        </div>
+
+        <div className="space-y-5 lg:col-span-5">
+          <h2 className="text-xl font-bold tracking-tight text-zinc-900">
+            Overview &amp; Details
+          </h2>
+          <div className="space-y-4 rounded-2xl border border-zinc-200 bg-white p-5 sm:p-6">
+            <p className="whitespace-pre-line text-sm leading-relaxed text-zinc-700">
+              {product.description}
+            </p>
+
+            {(product.warrantyInfo || product.authenticityNote) && (
+              <dl className="space-y-3 border-t border-zinc-100 pt-4 text-sm">
+                {product.warrantyInfo && (
+                  <div>
+                    <dt className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+                      Warranty Coverage
+                    </dt>
+                    <dd className="mt-0.5 text-zinc-800">
+                      {product.warrantyInfo}
+                    </dd>
+                  </div>
+                )}
+                {product.authenticityNote && (
+                  <div>
+                    <dt className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+                      Sourcing &amp; Authenticity
+                    </dt>
+                    <dd className="mt-0.5 text-zinc-800">
+                      {product.authenticityNote}
+                    </dd>
+                  </div>
+                )}
+              </dl>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* Verified Reviews */}
+      <section
+        id="reviews"
+        aria-labelledby="reviews-heading"
+        className="space-y-5 border-t border-zinc-200 pt-10"
+      >
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h2
+              id="reviews-heading"
+              className="text-xl font-bold tracking-tight text-zinc-900"
+            >
+              Verified Customer Reviews
+            </h2>
+            <p className="mt-0.5 text-sm text-zinc-600">
+              Reviews are strictly verified against delivered Buynify orders.
+            </p>
+          </div>
+          <Link
+            href="/login"
+            className="rounded-lg border border-zinc-300 bg-white px-3.5 py-2 text-xs font-semibold text-zinc-800 transition hover:bg-zinc-50"
+          >
+            Sign in to Review (M4)
+          </Link>
+        </div>
+
+        {product.reviews.length > 0 ? (
+          <div className="grid gap-6 lg:grid-cols-12">
+            <div className="rounded-2xl border border-zinc-200 bg-white p-5 lg:col-span-4">
+              <p className="font-mono text-4xl font-bold text-zinc-900 tabular-nums">
+                {product.reviewSummary.average}
+              </p>
+              <div className="mt-1">
+                <StarRow rating={product.reviewSummary.average} />
+              </div>
+              <p className="mt-1 text-xs text-zinc-500">
+                Based on {product.reviewSummary.count} verified{" "}
+                {product.reviewSummary.count === 1 ? "review" : "reviews"}
+              </p>
+
+              <div className="mt-4 space-y-1.5">
+                {([5, 4, 3, 2, 1] as const).map((star) => {
+                  const count = product.reviewSummary.distribution[star];
+                  const pct =
+                    product.reviewSummary.count > 0
+                      ? Math.round((count / product.reviewSummary.count) * 100)
+                      : 0;
+                  return (
+                    <div
+                      key={star}
+                      className="flex items-center gap-2 text-xs text-zinc-600"
+                    >
+                      <span className="w-6 shrink-0 font-mono">{star}&#9733;</span>
+                      <div className="h-2 flex-1 overflow-hidden rounded-full bg-zinc-100">
+                        <div
+                          className="h-full rounded-full bg-amber-500"
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
+                      <span className="w-6 shrink-0 text-right font-mono">
+                        {count}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="space-y-3 lg:col-span-8">
+              {product.reviews.map((review) => (
+                <article
+                  key={review.id}
+                  className="rounded-2xl border border-zinc-200 bg-white p-5"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <StarRow rating={review.rating} />
+                      <span className="text-sm font-semibold text-zinc-900">
+                        {review.authorName}
+                      </span>
+                      {review.verifiedPurchase && (
+                        <span className="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-800">
+                          Verified Purchase
+                        </span>
+                      )}
+                    </div>
+                    <time
+                      dateTime={review.createdAt}
+                      className="text-xs text-zinc-400"
+                    >
+                      {new Date(review.createdAt).toLocaleDateString("en-GB", {
+                        day: "numeric",
+                        month: "short",
+                        year: "numeric",
+                      })}
+                    </time>
+                  </div>
+                  <p className="mt-2.5 text-sm leading-relaxed text-zinc-700">
+                    {review.comment}
+                  </p>
+                </article>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <div className="rounded-2xl border border-dashed border-zinc-300 bg-white p-6 text-center">
+            <p className="text-sm font-semibold text-zinc-900">
+              No verified reviews yet
+            </p>
+            <p className="mt-1 text-xs text-zinc-600">
+              Submitting verified-purchase reviews launches in Milestone 4 for
+              customers with delivered orders.
+            </p>
+          </div>
+        )}
+      </section>
+
+      {/* Questions & Answers */}
+      <section
+        id="qa"
+        aria-labelledby="qa-heading"
+        className="space-y-5 border-t border-zinc-200 pt-10"
+      >
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h2
+              id="qa-heading"
+              className="text-xl font-bold tracking-tight text-zinc-900"
+            >
+              Questions &amp; Answers
+            </h2>
+            <p className="mt-0.5 text-sm text-zinc-600">
+              Ask about warranty, charger plug type, ROM/region, or pre-book ETA.
+            </p>
+          </div>
+          <Link
+            href="/login"
+            className="rounded-lg border border-zinc-300 bg-white px-3.5 py-2 text-xs font-semibold text-zinc-800 transition hover:bg-zinc-50"
+          >
+            Sign in to Ask (M4)
+          </Link>
+        </div>
+
+        {product.questions.length > 0 ? (
+          <div className="space-y-3">
+            {product.questions.map((qa) => (
+              <article
+                key={qa.id}
+                className="rounded-2xl border border-zinc-200 bg-white p-5"
+              >
+                <p className="text-sm font-semibold text-zinc-900">
+                  Q: {qa.question}
+                </p>
+                <p className="mt-1 text-xs text-zinc-500">
+                  Asked by {qa.authorName}
+                </p>
+                {qa.answer && (
+                  <div className="mt-3 rounded-xl border border-zinc-100 bg-zinc-50 p-3.5 text-sm text-zinc-700">
+                    <span className="font-semibold text-zinc-900">
+                      Buynify Answer:
+                    </span>{" "}
+                    {qa.answer}
+                  </div>
+                )}
+              </article>
+            ))}
+          </div>
+        ) : (
+          <div className="rounded-2xl border border-dashed border-zinc-300 bg-white p-6 text-center">
+            <p className="text-sm font-semibold text-zinc-900">
+              No public questions answered yet
+            </p>
+            <p className="mt-1 text-xs text-zinc-600">
+              Customer Q&amp;A submission &amp; admin moderation launch in
+              Milestone 4. For quick help, message us on WhatsApp.
+            </p>
+          </div>
+        )}
+      </section>
+
+      {/* Related Products */}
+      {relatedProducts.length > 0 && (
+        <section
+          aria-labelledby="related-heading"
+          className="space-y-5 border-t border-zinc-200 pt-10"
+        >
+          <div className="flex items-end justify-between gap-2">
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+                Keep Browsing
+              </p>
+              <h2
+                id="related-heading"
+                className="mt-0.5 text-xl font-bold tracking-tight text-zinc-900"
+              >
+                Related Products
+              </h2>
+            </div>
+            <Link
+              href={`/products?category=${encodeURIComponent(product.category.slug)}`}
+              className="text-sm font-semibold text-zinc-900 underline decoration-zinc-300 underline-offset-4 hover:decoration-zinc-900"
+            >
+              More in {product.category.name} &rarr;
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3.5 sm:gap-4 lg:grid-cols-4">
+            {relatedProducts.map((related) => (
+              <ProductCard key={related.id} product={related} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Recently Viewed */}
+      <RecentlyViewed
+        currentProduct={{
+          id: product.id,
+          slug: product.slug,
+          name: product.name,
+          brandName: product.brand.name,
+          categorySlug: product.category.slug,
+          regularPrice: product.regularPrice,
+          salePrice: product.salePrice,
+          fulfillmentMode: product.fulfillmentMode,
+          imageUrl: primaryImageUrl,
+        }}
+      />
+    </div>
+  );
+}
+
+function GroupRows({
+  groupName,
+  rows,
+}: {
+  groupName: string;
+  rows: PublicSpecRow[];
+}) {
+  return (
+    <>
+      <tr className="bg-zinc-50">
+        <th
+          scope="colgroup"
+          colSpan={2}
+          className="px-4 py-2 text-left text-[11px] font-semibold uppercase tracking-wider text-zinc-500"
+        >
+          {groupName}
+        </th>
+      </tr>
+      {rows.map((row) => (
+        <tr key={row.templateId} className="bg-white">
+          <th
+            scope="row"
+            className="w-2/5 px-4 py-3 text-left text-xs font-medium text-zinc-600 sm:text-sm"
+          >
+            {row.keyName}
+          </th>
+          <td className="px-4 py-3 text-xs font-medium text-zinc-900 sm:text-sm">
+            {row.value}
+          </td>
+        </tr>
+      ))}
+    </>
+  );
+}
+
+export default function ProductDetailPage(props: PageProps<"/products/[slug]">) {
+  return (
+    <Suspense
+      fallback={
+        <div className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6">
+          <div className="h-4 w-56 animate-pulse rounded bg-zinc-200/70" />
+          <div className="grid gap-8 lg:grid-cols-12">
+            <div className="aspect-square animate-pulse rounded-3xl bg-zinc-200/70 lg:col-span-6" />
+            <div className="space-y-4 lg:col-span-6">
+              <div className="h-6 w-28 animate-pulse rounded-full bg-zinc-200/70" />
+              <div className="h-10 w-3/4 animate-pulse rounded-lg bg-zinc-200/70" />
+              <div className="h-24 animate-pulse rounded-2xl bg-zinc-200/70" />
+              <div className="h-32 animate-pulse rounded-2xl bg-zinc-200/70" />
+            </div>
+          </div>
+        </div>
+      }
+    >
+      <ProductDetailContent params={props.params} />
+    </Suspense>
+  );
+}
