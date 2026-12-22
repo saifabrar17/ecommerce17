@@ -1,9 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { TurnstileWidget } from "@/components/ui/TurnstileWidget";
+
+const TURNSTILE_SITE_KEY = (
+  process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? ""
+).trim();
 
 export default function SignupPage() {
   const router = useRouter();
@@ -12,25 +17,59 @@ export default function SignupPage() {
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+
+  const handleVerify = useCallback((token: string) => {
+    setTurnstileToken(token);
+  }, []);
+
+  const handleExpire = useCallback(() => {
+    setTurnstileToken("");
+  }, []);
+
+  const handleError = useCallback(() => {
+    setTurnstileToken("");
+    setError("Verification widget failed to load. Please refresh and try again.");
+  }, []);
+
+  function resetTurnstile() {
+    setTurnstileToken("");
+    setTurnstileResetKey((prev) => prev + 1);
+  }
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
+
+    if (TURNSTILE_SITE_KEY && !turnstileToken) {
+      setError("Please complete the verification check.");
+      return;
+    }
+
     setLoading(true);
 
     try {
       const res = await fetch("/api/auth/signup", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, phone, password }),
+        body: JSON.stringify({ name, email, phone, password, turnstileToken }),
       });
 
       const data = await res.json();
       if (!res.ok) {
         setError(data.error ?? "Signup failed.");
+        resetTurnstile();
         setLoading(false);
+        return;
+      }
+
+      // Turnstile tokens are single-use. When Turnstile is active, direct the
+      // user to sign in with a fresh challenge instead of bypassing Login verification.
+      if (TURNSTILE_SITE_KEY) {
+        router.push("/login?registered=1");
         return;
       }
 
@@ -41,7 +80,7 @@ export default function SignupPage() {
       });
 
       if (signInRes?.error) {
-        router.push("/login");
+        router.push("/login?registered=1");
         return;
       }
 
@@ -49,6 +88,7 @@ export default function SignupPage() {
       router.refresh();
     } catch {
       setError("Unable to create account right now.");
+      resetTurnstile();
       setLoading(false);
     }
   }
@@ -134,9 +174,17 @@ export default function SignupPage() {
             />
           </div>
 
+          <TurnstileWidget
+            siteKey={TURNSTILE_SITE_KEY}
+            onVerify={handleVerify}
+            onExpire={handleExpire}
+            onError={handleError}
+            resetKey={turnstileResetKey}
+          />
+
           <button
             type="submit"
-            disabled={loading}
+            disabled={loading || (Boolean(TURNSTILE_SITE_KEY) && !turnstileToken)}
             className="w-full rounded-lg bg-zinc-900 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-zinc-800 disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
           >
             {loading ? "Creating account..." : "Create account"}

@@ -1,34 +1,72 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useCallback, useState } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
+import { TurnstileWidget } from "@/components/ui/TurnstileWidget";
+
+const TURNSTILE_SITE_KEY = (
+  process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? ""
+).trim();
 
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const callbackUrl = searchParams.get("callbackUrl") || "/";
+  const registered = searchParams.get("registered") === "1";
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+
+  const handleVerify = useCallback((token: string) => {
+    setTurnstileToken(token);
+  }, []);
+
+  const handleExpire = useCallback(() => {
+    setTurnstileToken("");
+  }, []);
+
+  const handleError = useCallback(() => {
+    setTurnstileToken("");
+    setError("Verification widget failed to load. Please refresh and try again.");
+  }, []);
+
+  function resetTurnstile() {
+    setTurnstileToken("");
+    setTurnstileResetKey((prev) => prev + 1);
+  }
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
+
+    if (TURNSTILE_SITE_KEY && !turnstileToken) {
+      setError("Please complete the verification check.");
+      return;
+    }
+
     setLoading(true);
 
     try {
       const result = await signIn("credentials", {
         email,
         password,
+        turnstileToken,
         redirect: false,
       });
 
       if (result?.error) {
-        setError("Invalid email or password.");
+        if (result.code === "turnstile_failed") {
+          setError("Verification failed or expired. Please try again.");
+        } else {
+          setError("Invalid email or password.");
+        }
+        resetTurnstile();
         setLoading(false);
         return;
       }
@@ -37,12 +75,19 @@ function LoginForm() {
       router.refresh();
     } catch {
       setError("Something went wrong. Please try again.");
+      resetTurnstile();
       setLoading(false);
     }
   }
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
+      {registered && !error && (
+        <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-700 dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-400">
+          Account created! Please sign in to continue.
+        </div>
+      )}
+
       {error && (
         <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-800/60 dark:bg-red-950/50 dark:text-red-400">
           {error}
@@ -80,9 +125,17 @@ function LoginForm() {
         />
       </div>
 
+      <TurnstileWidget
+        siteKey={TURNSTILE_SITE_KEY}
+        onVerify={handleVerify}
+        onExpire={handleExpire}
+        onError={handleError}
+        resetKey={turnstileResetKey}
+      />
+
       <button
         type="submit"
-        disabled={loading}
+        disabled={loading || (Boolean(TURNSTILE_SITE_KEY) && !turnstileToken)}
         className="w-full rounded-lg bg-zinc-900 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-zinc-800 disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
       >
         {loading ? "Signing in..." : "Sign in"}

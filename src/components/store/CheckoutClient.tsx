@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import Link from "next/link";
 import { useCart } from "@/components/store/CartProvider";
 import { useIsHydrated } from "@/lib/use-is-hydrated";
@@ -11,6 +11,11 @@ import {
   isValidBdPhone,
 } from "@/lib/order-utils";
 import { useToast } from "@/components/admin/ToastProvider";
+import { TurnstileWidget } from "@/components/ui/TurnstileWidget";
+
+const TURNSTILE_SITE_KEY = (
+  process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? ""
+).trim();
 
 interface CreatedOrderSummary {
   orderNumber: string;
@@ -66,11 +71,31 @@ export function CheckoutClient({
   );
   const [address, setAddress] = useState(defaultAddr?.address ?? "");
   const [note, setNote] = useState("");
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [createdOrder, setCreatedOrder] = useState<CreatedOrderSummary | null>(
     null
   );
+
+  const handleTurnstileVerify = useCallback((token: string) => {
+    setTurnstileToken(token);
+  }, []);
+
+  const handleTurnstileExpire = useCallback(() => {
+    setTurnstileToken("");
+  }, []);
+
+  const handleTurnstileError = useCallback(() => {
+    setTurnstileToken("");
+    setErrorMsg("Verification widget failed to load. Please refresh and try again.");
+  }, []);
+
+  function resetTurnstile() {
+    setTurnstileToken("");
+    setTurnstileResetKey((prev) => prev + 1);
+  }
 
   function applySavedAddress(addr: SavedCheckoutAddress) {
     setSelectedAddressId(addr.id);
@@ -104,6 +129,11 @@ export function CheckoutClient({
       return;
     }
 
+    if (TURNSTILE_SITE_KEY && !turnstileToken) {
+      setErrorMsg("Please complete the verification check.");
+      return;
+    }
+
     setSubmitting(true);
     try {
       const res = await fetch("/api/orders", {
@@ -116,6 +146,7 @@ export function CheckoutClient({
           district,
           address,
           note: note.trim() || undefined,
+          turnstileToken,
           items: items.map((item) => ({
             productId: item.productId,
             variantId: item.variantId,
@@ -127,6 +158,7 @@ export function CheckoutClient({
       const data = await res.json();
       if (!res.ok) {
         setErrorMsg(data.error || "Could not place your order.");
+        resetTurnstile();
         return;
       }
 
@@ -140,6 +172,7 @@ export function CheckoutClient({
       showToast(`Order ${data.order.orderNumber} placed successfully!`, "success");
     } catch {
       setErrorMsg("Network error while placing your order. Please try again.");
+      resetTurnstile();
     } finally {
       setSubmitting(false);
     }
@@ -396,9 +429,17 @@ export function CheckoutClient({
             delivery charge, and final total before dispatching.
           </div>
 
+          <TurnstileWidget
+            siteKey={TURNSTILE_SITE_KEY}
+            onVerify={handleTurnstileVerify}
+            onExpire={handleTurnstileExpire}
+            onError={handleTurnstileError}
+            resetKey={turnstileResetKey}
+          />
+
           <button
             type="submit"
-            disabled={submitting}
+            disabled={submitting || (Boolean(TURNSTILE_SITE_KEY) && !turnstileToken)}
             className="w-full rounded-xl bg-zinc-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-zinc-800 disabled:opacity-60 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
           >
             {submitting

@@ -9,30 +9,46 @@ import {
   normalizeBdPhone,
 } from "@/lib/order-utils";
 import { getEffectivePrice } from "@/lib/store-utils";
+import {
+  getClientIp,
+  isTurnstileEnabled,
+  verifyTurnstileToken,
+} from "@/lib/turnstile";
 import type { ItemFulfillmentMode, OrderType } from "@prisma/client";
 
-const checkoutSchema = z.object({
-  customerName: z.string().trim().min(2, "Full name is required").max(120),
-  customerPhone: z
-    .string()
-    .trim()
-    .refine((val) => isValidBdPhone(val), {
-      message: "Enter a valid Bangladesh phone number (01XXXXXXXXX).",
-    }),
-  division: z.string().trim().min(2, "Division is required").max(80),
-  district: z.string().trim().min(2, "District is required").max(80),
-  address: z.string().trim().min(5, "Full delivery address is required").max(400),
-  note: z.string().trim().max(500).optional(),
-  items: z
-    .array(
-      z.object({
-        productId: z.string().trim().min(1),
-        variantId: z.string().trim().min(1),
-        quantity: z.number().int().min(1).max(50),
-      })
-    )
-    .min(1, "Your cart is empty."),
-});
+const checkoutSchema = z
+  .object({
+    customerName: z.string().trim().min(2, "Full name is required").max(120),
+    customerPhone: z
+      .string()
+      .trim()
+      .refine((val) => isValidBdPhone(val), {
+        message: "Enter a valid Bangladesh phone number (01XXXXXXXXX).",
+      }),
+    division: z.string().trim().min(2, "Division is required").max(80),
+    district: z.string().trim().min(2, "District is required").max(80),
+    address: z.string().trim().min(5, "Full delivery address is required").max(400),
+    note: z.string().trim().max(500).optional(),
+    turnstileToken: z.string().trim().optional(),
+    items: z
+      .array(
+        z.object({
+          productId: z.string().trim().min(1),
+          variantId: z.string().trim().min(1),
+          quantity: z.number().int().min(1).max(50),
+        })
+      )
+      .min(1, "Your cart is empty."),
+  })
+  .superRefine((data, ctx) => {
+    if (isTurnstileEnabled() && !data.turnstileToken) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["turnstileToken"],
+        message: "Please complete the verification check.",
+      });
+    }
+  });
 
 export async function POST(request: Request) {
   try {
@@ -42,6 +58,17 @@ export async function POST(request: Request) {
       return NextResponse.json(
         { error: parsed.error.issues[0]?.message ?? "Invalid checkout data." },
         { status: 400 }
+      );
+    }
+
+    const verification = await verifyTurnstileToken(
+      parsed.data.turnstileToken,
+      getClientIp(request.headers)
+    );
+    if (!verification.success) {
+      return NextResponse.json(
+        { error: verification.error ?? "Verification failed. Please try again." },
+        { status: 403 }
       );
     }
 

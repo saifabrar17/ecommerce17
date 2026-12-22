@@ -2,18 +2,34 @@ import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { db } from "@/lib/db";
+import {
+  getClientIp,
+  isTurnstileEnabled,
+  verifyTurnstileToken,
+} from "@/lib/turnstile";
 
-const signupSchema = z.object({
-  name: z.string().trim().min(2, "Name must be at least 2 characters").max(80),
-  email: z.string().trim().email("Invalid email address"),
-  password: z.string().min(6, "Password must be at least 6 characters").max(128),
-  phone: z
-    .string()
-    .trim()
-    .regex(/^01\d{9}$/, "Phone must be a valid 11-digit BD number (01XXXXXXXXX)")
-    .optional()
-    .or(z.literal("")),
-});
+const signupSchema = z
+  .object({
+    name: z.string().trim().min(2, "Name must be at least 2 characters").max(80),
+    email: z.string().trim().email("Invalid email address"),
+    password: z.string().min(6, "Password must be at least 6 characters").max(128),
+    phone: z
+      .string()
+      .trim()
+      .regex(/^01\d{9}$/, "Phone must be a valid 11-digit BD number (01XXXXXXXXX)")
+      .optional()
+      .or(z.literal("")),
+    turnstileToken: z.string().trim().optional(),
+  })
+  .superRefine((data, ctx) => {
+    if (isTurnstileEnabled() && !data.turnstileToken) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["turnstileToken"],
+        message: "Please complete the verification check.",
+      });
+    }
+  });
 
 export async function POST(request: Request) {
   try {
@@ -26,6 +42,17 @@ export async function POST(request: Request) {
           error: parsed.error.issues[0]?.message ?? "Invalid input",
         },
         { status: 400 }
+      );
+    }
+
+    const verification = await verifyTurnstileToken(
+      parsed.data.turnstileToken,
+      getClientIp(request.headers)
+    );
+    if (!verification.success) {
+      return NextResponse.json(
+        { error: verification.error ?? "Verification failed. Please try again." },
+        { status: 403 }
       );
     }
 
