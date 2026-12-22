@@ -39,44 +39,38 @@ export async function POST(
       );
     }
 
-    const item = await db.purchaseItem.findFirst({
-      where: { id: parsed.data.purchaseItemId, purchaseOrderId },
-      include: {
-        purchaseOrder: { select: { status: true } },
-        variant: { select: { id: true, requiresSerial: true } },
-        inventoryUnits: { select: { id: true } },
-      },
-    });
-
-    if (!item) {
-      return NextResponse.json({ error: "Purchase item not found." }, { status: 404 });
-    }
-
-    if (item.purchaseOrder.status !== "RECEIVED") {
-      return NextResponse.json(
-        { error: "Mark the purchase order as RECEIVED before registering IMEI/serials." },
-        { status: 400 }
-      );
-    }
-
-    if (!item.variant.requiresSerial) {
-      return NextResponse.json(
-        { error: "This variant does not require IMEI/serial tracking." },
-        { status: 400 }
-      );
-    }
-
-    const remainingSlots = item.quantity - item.inventoryUnits.length;
-    if (uniqueSerials.length > remainingSlots) {
-      return NextResponse.json(
-        {
-          error: `Only ${remainingSlots} serial slot(s) remaining for this purchase item (qty ${item.quantity}).`,
-        },
-        { status: 400 }
-      );
-    }
-
     const createdUnits = await db.$transaction(async (tx) => {
+      // Lock the PurchaseItem row to serialize concurrent serial registrations
+      await tx.$queryRaw`SELECT id FROM "PurchaseItem" WHERE id = ${parsed.data.purchaseItemId} FOR UPDATE`;
+
+      const item = await tx.purchaseItem.findFirst({
+        where: { id: parsed.data.purchaseItemId, purchaseOrderId },
+        include: {
+          purchaseOrder: { select: { status: true } },
+          variant: { select: { id: true, requiresSerial: true } },
+          inventoryUnits: { select: { id: true } },
+        },
+      });
+
+      if (!item) {
+        throw new Error("PURCHASE_ITEM_NOT_FOUND");
+      }
+
+      if (item.purchaseOrder.status !== "RECEIVED") {
+        throw new Error("NOT_RECEIVED");
+      }
+
+      if (!item.variant.requiresSerial) {
+        throw new Error("SERIAL_NOT_REQUIRED");
+      }
+
+      const remainingSlots = item.quantity - item.inventoryUnits.length;
+      if (uniqueSerials.length > remainingSlots) {
+        throw new Error(
+          `SLOTS_EXCEEDED:Only ${remainingSlots} serial slot(s) remaining for this purchase item (qty ${item.quantity}).`
+        );
+      }
+
       return tx.inventoryUnit.createManyAndReturn({
         data: uniqueSerials.map((serial) => ({
           variantId: item.variant.id,
@@ -90,6 +84,29 @@ export async function POST(
 
     return NextResponse.json({ units: createdUnits }, { status: 201 });
   } catch (error) {
+    if (error instanceof Error) {
+      if (error.message === "PURCHASE_ITEM_NOT_FOUND") {
+        return NextResponse.json({ error: "Purchase item not found." }, { status: 404 });
+      }
+      if (error.message === "NOT_RECEIVED") {
+        return NextResponse.json(
+          { error: "Mark the purchase order as RECEIVED before registering IMEI/serials." },
+          { status: 400 }
+        );
+      }
+      if (error.message === "SERIAL_NOT_REQUIRED") {
+        return NextResponse.json(
+          { error: "This variant does not require IMEI/serial tracking." },
+          { status: 400 }
+        );
+      }
+      if (error.message.startsWith("SLOTS_EXCEEDED:")) {
+        return NextResponse.json(
+          { error: error.message.slice("SLOTS_EXCEEDED:".length) },
+          { status: 400 }
+        );
+      }
+    }
     return handleApiError(error, "Failed to register IMEI/serial numbers.");
   }
 }

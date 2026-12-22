@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { formatBdt } from "@/lib/admin-utils";
+import { AdminModal } from "@/components/admin/AdminModal";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
 import { useToast } from "@/components/admin/ToastProvider";
 
@@ -77,7 +78,9 @@ export function PurchasesManager({
   const [purchases, setPurchases] = useState<PurchaseOrderRow[]>(initialPurchases);
   const [selectedId, setSelectedId] = useState<string>(initialPurchases[0]?.id ?? "");
 
-  // Create form state
+  // Create / Edit modal state
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [purchaseNumber, setPurchaseNumber] = useState(generatePoNumber);
   const [supplierName, setSupplierName] = useState("");
   const [purchaseDate, setPurchaseDate] = useState(() =>
@@ -135,7 +138,62 @@ export function PurchasesManager({
     }
   }
 
-  async function handleCreatePurchase(e: React.FormEvent) {
+  function resetPurchaseForm() {
+    setEditingId(null);
+    setPurchaseNumber(generatePoNumber());
+    setSupplierName("");
+    setPurchaseDate(new Date().toISOString().slice(0, 10));
+    setExchangeRate("17.50");
+    setShippingCostBdt("0");
+    setCustomsOtherBdt("0");
+    setNotes("");
+    setItems([
+      {
+        variantId: variants[0]?.id ?? "",
+        quantity: "1",
+        unitCostRmb: "0",
+      },
+    ]);
+  }
+
+  function closeModal() {
+    setModalOpen(false);
+    resetPurchaseForm();
+  }
+
+  function openCreatePurchase() {
+    resetPurchaseForm();
+    setModalOpen(true);
+  }
+
+  function startEditPurchase(po: PurchaseOrderRow) {
+    setEditingId(po.id);
+    setPurchaseNumber(po.purchaseNumber);
+    setSupplierName(po.supplierName);
+    setPurchaseDate(po.purchaseDate.slice(0, 10));
+    setExchangeRate(po.exchangeRate);
+    setShippingCostBdt(String(po.shippingCostBdt));
+    setCustomsOtherBdt(String(po.customsOtherBdt));
+    setNotes(po.notes ?? "");
+    setItems(
+      po.items.length > 0
+        ? po.items.map((item) => ({
+            variantId: item.variantId,
+            quantity: String(item.quantity),
+            unitCostRmb: item.unitCostRmb,
+          }))
+        : [
+            {
+              variantId: variants[0]?.id ?? "",
+              quantity: "1",
+              unitCostRmb: "0",
+            },
+          ]
+    );
+    setModalOpen(true);
+  }
+
+  async function handleSavePurchase(e: React.FormEvent) {
     e.preventDefault();
 
     if (items.some((i) => !i.variantId || Number(i.quantity) < 1)) {
@@ -145,8 +203,13 @@ export function PurchasesManager({
 
     setSaving(true);
     try {
-      const res = await fetch("/api/admin/purchases", {
-        method: "POST",
+      const url = editingId
+        ? `/api/admin/purchases/${editingId}`
+        : "/api/admin/purchases";
+      const method = editingId ? "PATCH" : "POST";
+
+      const res = await fetch(url, {
+        method,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           purchaseNumber,
@@ -165,26 +228,28 @@ export function PurchasesManager({
       });
       const data = await res.json();
       if (!res.ok) {
-        toast.error(data.error ?? "Failed to create purchase order.");
+        toast.error(
+          data.error ??
+            (editingId
+              ? "Failed to update purchase order."
+              : "Failed to create purchase order.")
+        );
         return;
       }
 
       await refreshPurchases(data.purchase?.id);
-      toast.success(`Created purchase order ${data.purchase?.purchaseNumber}.`);
-      setPurchaseNumber(generatePoNumber());
-      setSupplierName("");
-      setNotes("");
-      setShippingCostBdt("0");
-      setCustomsOtherBdt("0");
-      setItems([
-        {
-          variantId: variants[0]?.id ?? "",
-          quantity: "1",
-          unitCostRmb: "0",
-        },
-      ]);
+      toast.success(
+        editingId
+          ? `Updated purchase order ${data.purchase?.purchaseNumber}.`
+          : `Created purchase order ${data.purchase?.purchaseNumber}.`
+      );
+      closeModal();
     } catch {
-      toast.error("Network error while creating purchase order.");
+      toast.error(
+        editingId
+          ? "Network error while updating purchase order."
+          : "Network error while creating purchase order."
+      );
     } finally {
       setSaving(false);
     }
@@ -298,23 +363,39 @@ export function PurchasesManager({
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">
-          Purchases &amp; IMEI/Serial Registration
-        </h1>
-        <p className="mt-1 text-sm text-zinc-500">
-          Log China/supplier purchases, receive shipments to increment variant stock
-          atomically, and register individual IMEI/serial units.
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">
+            Purchases &amp; IMEI/Serial Registration
+          </h1>
+          <p className="mt-1 text-sm text-zinc-500">
+            Log China/supplier purchases, receive shipments to increment variant stock
+            atomically, and register individual IMEI/serial units.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={openCreatePurchase}
+          className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800"
+        >
+          + New Purchase Order
+        </button>
       </div>
 
-      {/* Create Purchase Order */}
-      <section className="rounded-xl border border-zinc-200 bg-white p-5 shadow-xs">
-        <h2 className="text-base font-semibold text-zinc-900">
-          Log New Purchase Order
-        </h2>
-
-        <form onSubmit={handleCreatePurchase} className="mt-4 space-y-4">
+      {/* Purchase Order Modal */}
+      <AdminModal
+        open={modalOpen}
+        title={
+          editingId
+            ? `Edit Purchase Order: ${purchaseNumber}`
+            : "Log New Purchase Order"
+        }
+        description="Enter supplier details, RMB exchange rate, freight/customs costs, and line items."
+        size="xl"
+        busy={saving}
+        onClose={closeModal}
+      >
+        <form onSubmit={handleSavePurchase} className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-6">
             <div>
               <label htmlFor="po-num" className="mb-1 block text-xs font-medium text-zinc-700">
@@ -337,6 +418,7 @@ export function PurchasesManager({
                 id="po-supplier"
                 type="text"
                 required
+                autoFocus
                 value={supplierName}
                 onChange={(e) => setSupplierName(e.target.value)}
                 placeholder="e.g. Shenzhen Huaqiangbai / 1688"
@@ -513,7 +595,7 @@ export function PurchasesManager({
             ))}
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-zinc-200 pt-4">
             <div className="text-sm text-zinc-600">
               Subtotal:{" "}
               <span className="font-semibold text-zinc-900">
@@ -525,16 +607,30 @@ export function PurchasesManager({
               </span>
             </div>
 
-            <button
-              type="submit"
-              disabled={saving || variants.length === 0}
-              className="rounded-lg bg-zinc-900 px-5 py-2 text-sm font-medium text-white hover:bg-zinc-800 disabled:opacity-50"
-            >
-              {saving ? "Creating..." : "Create Purchase Order"}
-            </button>
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                disabled={saving}
+                onClick={closeModal}
+                className="rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={saving || variants.length === 0}
+                className="rounded-lg bg-zinc-900 px-5 py-2 text-sm font-medium text-white hover:bg-zinc-800 disabled:opacity-50"
+              >
+                {saving
+                  ? "Saving..."
+                  : editingId
+                    ? "Update Purchase Order"
+                    : "Create Purchase Order"}
+              </button>
+            </div>
           </div>
         </form>
-      </section>
+      </AdminModal>
 
       {/* Purchase Orders List + Detail */}
       <div className="grid gap-6 lg:grid-cols-12">
@@ -616,6 +712,16 @@ export function PurchasesManager({
                 </div>
 
                 <div className="flex flex-wrap gap-2">
+                  {(selectedPurchase.status === "ORDERED" ||
+                    selectedPurchase.status === "IN_TRANSIT") && (
+                    <button
+                      type="button"
+                      onClick={() => startEditPurchase(selectedPurchase)}
+                      className="rounded-lg border border-zinc-300 px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50"
+                    >
+                      Edit
+                    </button>
+                  )}
                   {selectedPurchase.status === "ORDERED" && (
                     <button
                       type="button"

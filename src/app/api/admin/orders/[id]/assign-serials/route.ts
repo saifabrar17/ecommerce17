@@ -78,12 +78,20 @@ export async function POST(
         data: { orderItemId: null },
       });
 
-      // Assign selected units
+      // Assign selected units atomically with availability guard
       if (uniqueUnitIds.length > 0) {
-        await tx.inventoryUnit.updateMany({
-          where: { id: { in: uniqueUnitIds } },
+        const assigned = await tx.inventoryUnit.updateMany({
+          where: {
+            id: { in: uniqueUnitIds },
+            variantId: orderItem.variantId,
+            status: "IN_STOCK",
+            OR: [{ orderItemId: null }, { orderItemId: orderItem.id }],
+          },
           data: { orderItemId: orderItem.id },
         });
+        if (assigned.count !== uniqueUnitIds.length) {
+          throw new Error("UNIT_UNAVAILABLE");
+        }
       }
     });
 

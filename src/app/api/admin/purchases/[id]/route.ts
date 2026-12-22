@@ -96,12 +96,20 @@ export async function PATCH(
         });
       }
 
-      // Atomic stock increment when transitioning to RECEIVED
+      // Atomic status claim + stock increment when transitioning to RECEIVED
       const transitioningToReceived =
         data.status === PurchaseStatus.RECEIVED &&
         existing.status !== PurchaseStatus.RECEIVED;
 
       if (transitioningToReceived) {
+        const claimed = await tx.purchaseOrder.updateMany({
+          where: { id, status: { not: PurchaseStatus.RECEIVED } },
+          data: { status: PurchaseStatus.RECEIVED },
+        });
+        if (claimed.count === 0) {
+          throw new Error("ALREADY_RECEIVED");
+        }
+
         const currentItems = await tx.purchaseItem.findMany({
           where: { purchaseOrderId: id },
         });

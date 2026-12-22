@@ -1,4 +1,5 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { ProductForm } from "@/components/admin/ProductForm";
 
@@ -7,6 +8,11 @@ export default async function EditProductPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  const session = await requireAdmin();
+  if (!session) {
+    redirect("/login?callbackUrl=/admin");
+  }
+
   const { id } = await params;
 
   const [product, categories, brands] = await Promise.all([

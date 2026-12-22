@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { AdminModal } from "@/components/admin/AdminModal";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
 import { useToast } from "@/components/admin/ToastProvider";
 
@@ -32,6 +33,7 @@ function toDatetimeLocalValue(iso: string | null): string {
 export function CampaignsManager({ initialCampaigns }: CampaignsManagerProps) {
   const toast = useToast();
   const [campaigns, setCampaigns] = useState<CampaignRow[]>(initialCampaigns);
+  const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [title, setTitle] = useState("");
   const [subtitle, setSubtitle] = useState("");
@@ -59,6 +61,16 @@ export function CampaignsManager({ initialCampaigns }: CampaignsManagerProps) {
     setEndsAt("");
   }
 
+  function closeModal() {
+    setModalOpen(false);
+    resetForm();
+  }
+
+  function openCreate() {
+    resetForm();
+    setModalOpen(true);
+  }
+
   function startEdit(c: CampaignRow) {
     setEditingId(c.id);
     setTitle(c.title);
@@ -70,6 +82,7 @@ export function CampaignsManager({ initialCampaigns }: CampaignsManagerProps) {
     setIsActive(c.isActive);
     setStartsAt(toDatetimeLocalValue(c.startsAt));
     setEndsAt(toDatetimeLocalValue(c.endsAt));
+    setModalOpen(true);
   }
 
   async function refreshCampaigns() {
@@ -116,7 +129,7 @@ export function CampaignsManager({ initialCampaigns }: CampaignsManagerProps) {
 
       await refreshCampaigns();
       toast.success(editingId ? "Campaign banner updated." : "Campaign banner created.");
-      resetForm();
+      closeModal();
     } catch {
       toast.error("Network error while saving campaign banner.");
     } finally {
@@ -168,252 +181,266 @@ export function CampaignsManager({ initialCampaigns }: CampaignsManagerProps) {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">
-          Campaign Banners
-        </h1>
-        <p className="mt-1 text-sm text-zinc-500">
-          Manage homepage hero banners and promotional strips with optional schedule
-          windows.
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">
+            Campaign Banners
+          </h1>
+          <p className="mt-1 text-sm text-zinc-500">
+            Manage homepage hero banners and promotional strips with optional schedule
+            windows.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={openCreate}
+          className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800"
+        >
+          + Add New
+        </button>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-12">
-        <section className="rounded-xl border border-zinc-200 bg-white p-5 shadow-xs lg:col-span-5">
-          <div className="flex items-center justify-between">
-            <h2 className="text-base font-semibold text-zinc-900">
-              {editingId ? "Edit Banner" : "New Banner"}
-            </h2>
-            {editingId && (
-              <button
-                type="button"
-                onClick={resetForm}
-                className="text-xs font-medium text-zinc-500 hover:text-zinc-900"
+      <section className="rounded-xl border border-zinc-200 bg-white shadow-xs">
+        <div className="border-b border-zinc-200 px-5 py-4">
+          <h2 className="text-base font-semibold text-zinc-900">
+            All Banners ({campaigns.length})
+          </h2>
+        </div>
+
+        <div className="divide-y divide-zinc-100">
+          {campaigns.length === 0 ? (
+            <div className="px-5 py-10 text-center text-sm text-zinc-500">
+              No campaign banners yet. Click &ldquo;+ Add New&rdquo; to create one.
+            </div>
+          ) : (
+            campaigns.map((c) => (
+              <div
+                key={c.id}
+                className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between"
               >
-                Cancel edit
-              </button>
-            )}
+                <div className="flex items-start gap-3">
+                  <img
+                    src={c.imageUrl}
+                    alt={c.title}
+                    className="h-16 w-28 shrink-0 rounded-lg border border-zinc-200 object-cover bg-zinc-100"
+                  />
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span className="truncate font-medium text-zinc-900">
+                        {c.title}
+                      </span>
+                      <span className="rounded bg-zinc-100 px-1.5 py-0.5 text-[11px] font-mono text-zinc-600">
+                        #{c.sortOrder}
+                      </span>
+                    </div>
+                    {c.subtitle && (
+                      <p className="mt-0.5 line-clamp-1 text-xs text-zinc-500">
+                        {c.subtitle}
+                      </p>
+                    )}
+                    {c.ctaText && (
+                      <p className="mt-1 text-xs text-zinc-600">
+                        CTA: <span className="font-medium">{c.ctaText}</span>{" "}
+                        {c.ctaLink ? `(${c.ctaLink})` : ""}
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex shrink-0 items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => toggleActive(c)}
+                    className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                      c.isActive
+                        ? "bg-emerald-100 text-emerald-800"
+                        : "bg-zinc-100 text-zinc-600"
+                    }`}
+                  >
+                    {c.isActive ? "Active" : "Inactive"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => startEdit(c)}
+                    className="rounded border border-zinc-200 px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-100"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDeleteTarget(c)}
+                    className="rounded border border-red-200 px-2.5 py-1 text-xs font-medium text-red-600 hover:bg-red-50"
+                  >
+                    Delete
+                  </button>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+      </section>
+
+      <AdminModal
+        open={modalOpen}
+        title={editingId ? "Edit Campaign Banner" : "New Campaign Banner"}
+        description={
+          editingId
+            ? "Update banner copy, link, image, and schedule window."
+            : "Create a homepage hero banner or promotional strip."
+        }
+        size="md"
+        busy={saving}
+        onClose={closeModal}
+      >
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label htmlFor="camp-title" className="mb-1 block text-sm font-medium text-zinc-700">
+              Title *
+            </label>
+            <input
+              id="camp-title"
+              type="text"
+              required
+              autoFocus
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="e.g. China Tech Pre-Book Deals"
+              className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-900"
+            />
           </div>
 
-          <form onSubmit={handleSubmit} className="mt-4 space-y-4">
+          <div>
+            <label htmlFor="camp-subtitle" className="mb-1 block text-sm font-medium text-zinc-700">
+              Subtitle
+            </label>
+            <input
+              id="camp-subtitle"
+              type="text"
+              value={subtitle}
+              onChange={(e) => setSubtitle(e.target.value)}
+              placeholder="12–18 days air cargo directly to Dhaka"
+              className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-900"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="camp-image" className="mb-1 block text-sm font-medium text-zinc-700">
+              Banner Image URL *
+            </label>
+            <input
+              id="camp-image"
+              type="url"
+              required
+              value={imageUrl}
+              onChange={(e) => setImageUrl(e.target.value)}
+              placeholder="https://res.cloudinary.com/..."
+              className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-900"
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
             <div>
-              <label htmlFor="camp-title" className="mb-1 block text-sm font-medium text-zinc-700">
-                Title *
+              <label htmlFor="camp-cta-text" className="mb-1 block text-sm font-medium text-zinc-700">
+                CTA Text
               </label>
               <input
-                id="camp-title"
+                id="camp-cta-text"
                 type="text"
-                required
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                placeholder="e.g. China Tech Pre-Book Deals"
+                value={ctaText}
+                onChange={(e) => setCtaText(e.target.value)}
+                placeholder="Shop Now"
                 className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-900"
               />
             </div>
-
             <div>
-              <label htmlFor="camp-subtitle" className="mb-1 block text-sm font-medium text-zinc-700">
-                Subtitle
+              <label htmlFor="camp-cta-link" className="mb-1 block text-sm font-medium text-zinc-700">
+                CTA Link
               </label>
               <input
-                id="camp-subtitle"
+                id="camp-cta-link"
                 type="text"
-                value={subtitle}
-                onChange={(e) => setSubtitle(e.target.value)}
-                placeholder="12–18 days air cargo directly to Dhaka"
+                value={ctaLink}
+                onChange={(e) => setCtaLink(e.target.value)}
+                placeholder="/products?mode=PRE_BOOK"
                 className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-900"
               />
             </div>
+          </div>
 
+          <div className="grid grid-cols-2 gap-3">
             <div>
-              <label htmlFor="camp-image" className="mb-1 block text-sm font-medium text-zinc-700">
-                Banner Image URL *
+              <label htmlFor="camp-start" className="mb-1 block text-sm font-medium text-zinc-700">
+                Starts At
               </label>
               <input
-                id="camp-image"
-                type="url"
-                required
-                value={imageUrl}
-                onChange={(e) => setImageUrl(e.target.value)}
-                placeholder="https://res.cloudinary.com/..."
+                id="camp-start"
+                type="datetime-local"
+                value={startsAt}
+                onChange={(e) => setStartsAt(e.target.value)}
                 className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-900"
               />
             </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label htmlFor="camp-cta-text" className="mb-1 block text-sm font-medium text-zinc-700">
-                  CTA Text
-                </label>
-                <input
-                  id="camp-cta-text"
-                  type="text"
-                  value={ctaText}
-                  onChange={(e) => setCtaText(e.target.value)}
-                  placeholder="Shop Now"
-                  className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-900"
-                />
-              </div>
-              <div>
-                <label htmlFor="camp-cta-link" className="mb-1 block text-sm font-medium text-zinc-700">
-                  CTA Link
-                </label>
-                <input
-                  id="camp-cta-link"
-                  type="text"
-                  value={ctaLink}
-                  onChange={(e) => setCtaLink(e.target.value)}
-                  placeholder="/products?mode=PRE_BOOK"
-                  className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-900"
-                />
-              </div>
+            <div>
+              <label htmlFor="camp-end" className="mb-1 block text-sm font-medium text-zinc-700">
+                Ends At
+              </label>
+              <input
+                id="camp-end"
+                type="datetime-local"
+                value={endsAt}
+                onChange={(e) => setEndsAt(e.target.value)}
+                className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-900"
+              />
             </div>
+          </div>
 
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label htmlFor="camp-start" className="mb-1 block text-sm font-medium text-zinc-700">
-                  Starts At
-                </label>
-                <input
-                  id="camp-start"
-                  type="datetime-local"
-                  value={startsAt}
-                  onChange={(e) => setStartsAt(e.target.value)}
-                  className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-900"
-                />
-              </div>
-              <div>
-                <label htmlFor="camp-end" className="mb-1 block text-sm font-medium text-zinc-700">
-                  Ends At
-                </label>
-                <input
-                  id="camp-end"
-                  type="datetime-local"
-                  value={endsAt}
-                  onChange={(e) => setEndsAt(e.target.value)}
-                  className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-900"
-                />
-              </div>
+          <div className="grid grid-cols-2 items-center gap-3">
+            <div>
+              <label htmlFor="camp-order" className="mb-1 block text-sm font-medium text-zinc-700">
+                Sort Order
+              </label>
+              <input
+                id="camp-order"
+                type="number"
+                min={0}
+                value={sortOrder}
+                onChange={(e) => setSortOrder(e.target.value)}
+                className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-900"
+              />
             </div>
-
-            <div className="grid grid-cols-2 items-center gap-3">
-              <div>
-                <label htmlFor="camp-order" className="mb-1 block text-sm font-medium text-zinc-700">
-                  Sort Order
-                </label>
-                <input
-                  id="camp-order"
-                  type="number"
-                  min={0}
-                  value={sortOrder}
-                  onChange={(e) => setSortOrder(e.target.value)}
-                  className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-900"
-                />
-              </div>
-              <div className="flex items-center gap-2 pt-5">
-                <input
-                  id="camp-active"
-                  type="checkbox"
-                  checked={isActive}
-                  onChange={(e) => setIsActive(e.target.checked)}
-                  className="h-4 w-4 rounded border-zinc-300 accent-zinc-900"
-                />
-                <label htmlFor="camp-active" className="text-sm text-zinc-700">
-                  Active
-                </label>
-              </div>
+            <div className="flex items-center gap-2 pt-5">
+              <input
+                id="camp-active"
+                type="checkbox"
+                checked={isActive}
+                onChange={(e) => setIsActive(e.target.checked)}
+                className="h-4 w-4 rounded border-zinc-300 accent-zinc-900"
+              />
+              <label htmlFor="camp-active" className="text-sm text-zinc-700">
+                Active
+              </label>
             </div>
+          </div>
 
+          <div className="flex items-center justify-end gap-3 border-t border-zinc-200 pt-4">
+            <button
+              type="button"
+              disabled={saving}
+              onClick={closeModal}
+              className="rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 disabled:opacity-50"
+            >
+              Cancel
+            </button>
             <button
               type="submit"
               disabled={saving}
-              className="w-full rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800 disabled:opacity-50"
+              className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800 disabled:opacity-50"
             >
               {saving ? "Saving..." : editingId ? "Update Banner" : "Create Banner"}
             </button>
-          </form>
-        </section>
-
-        <section className="rounded-xl border border-zinc-200 bg-white shadow-xs lg:col-span-7">
-          <div className="border-b border-zinc-200 px-5 py-4">
-            <h2 className="text-base font-semibold text-zinc-900">
-              All Banners ({campaigns.length})
-            </h2>
           </div>
-
-          <div className="divide-y divide-zinc-100">
-            {campaigns.length === 0 ? (
-              <div className="px-5 py-10 text-center text-sm text-zinc-500">
-                No campaign banners yet. Create one to showcase on the storefront hero.
-              </div>
-            ) : (
-              campaigns.map((c) => (
-                <div
-                  key={c.id}
-                  className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between"
-                >
-                  <div className="flex items-start gap-3">
-                    <img
-                      src={c.imageUrl}
-                      alt={c.title}
-                      className="h-16 w-28 shrink-0 rounded-lg border border-zinc-200 object-cover bg-zinc-100"
-                    />
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="truncate font-medium text-zinc-900">
-                          {c.title}
-                        </span>
-                        <span className="rounded bg-zinc-100 px-1.5 py-0.5 text-[11px] font-mono text-zinc-600">
-                          #{c.sortOrder}
-                        </span>
-                      </div>
-                      {c.subtitle && (
-                        <p className="mt-0.5 line-clamp-1 text-xs text-zinc-500">
-                          {c.subtitle}
-                        </p>
-                      )}
-                      {c.ctaText && (
-                        <p className="mt-1 text-xs text-zinc-600">
-                          CTA: <span className="font-medium">{c.ctaText}</span>{" "}
-                          {c.ctaLink ? `(${c.ctaLink})` : ""}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="flex shrink-0 items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => toggleActive(c)}
-                      className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                        c.isActive
-                          ? "bg-emerald-100 text-emerald-800"
-                          : "bg-zinc-100 text-zinc-600"
-                      }`}
-                    >
-                      {c.isActive ? "Active" : "Inactive"}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => startEdit(c)}
-                      className="rounded border border-zinc-200 px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-100"
-                    >
-                      Edit
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setDeleteTarget(c)}
-                      className="rounded border border-red-200 px-2.5 py-1 text-xs font-medium text-red-600 hover:bg-red-50"
-                    >
-                      Delete
-                    </button>
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
-        </section>
-      </div>
+        </form>
+      </AdminModal>
 
       <ConfirmDialog
         open={Boolean(deleteTarget)}

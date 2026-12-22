@@ -108,6 +108,17 @@ export async function POST(request: Request) {
               inventoryUnits: { select: { id: true, status: true } },
             },
           },
+          returns: {
+            where: { status: { not: "REJECTED" } },
+            select: {
+              items: {
+                select: {
+                  orderItemId: true,
+                  quantity: true,
+                },
+              },
+            },
+          },
         },
       });
 
@@ -119,19 +130,47 @@ export async function POST(request: Request) {
         throw new Error("NOT_DELIVERED");
       }
 
+      // Deduplicate requested return lines by orderItemId
+      const qtyByOrderItem = new Map<string, number>();
+      for (const line of parsed.data.items) {
+        qtyByOrderItem.set(
+          line.orderItemId,
+          (qtyByOrderItem.get(line.orderItemId) ?? 0) + line.quantity
+        );
+      }
+      const dedupedItems = Array.from(qtyByOrderItem.entries()).map(
+        ([orderItemId, quantity]) => ({ orderItemId, quantity })
+      );
+
+      // Sum previously returned quantities (excluding REJECTED returns)
+      const alreadyReturnedByItem = new Map<string, number>();
+      let alreadyReturnedTotal = 0;
+      for (const prevReturn of order.returns) {
+        for (const prevItem of prevReturn.items) {
+          alreadyReturnedByItem.set(
+            prevItem.orderItemId,
+            (alreadyReturnedByItem.get(prevItem.orderItemId) ?? 0) + prevItem.quantity
+          );
+          alreadyReturnedTotal += prevItem.quantity;
+        }
+      }
+
       const itemById = new Map(order.items.map((i) => [i.id, i]));
-      let totalReturnedQty = 0;
+      let newReturnedQty = 0;
       const totalOrderQty = order.items.reduce((s, i) => s + i.quantity, 0);
 
-      for (const line of parsed.data.items) {
+      for (const line of dedupedItems) {
         const orderItem = itemById.get(line.orderItemId);
         if (!orderItem) {
           throw new Error("INVALID_ITEM");
         }
-        if (line.quantity > orderItem.quantity) {
+        const alreadyReturned = alreadyReturnedByItem.get(line.orderItemId) ?? 0;
+        if (alreadyReturned + line.quantity > orderItem.quantity) {
           throw new Error("QTY_EXCEEDED");
         }
-        totalReturnedQty += line.quantity;
+        newReturnedQty += line.quantity;
+
+        const soldUnits = orderItem.inventoryUnits.filter((u) => u.status === "SOLD");
 
         if (shouldRestock) {
           // Atomically restock variant qty
@@ -140,13 +179,13 @@ export async function POST(request: Request) {
             data: { stockQty: { increment: line.quantity } },
           });
 
-          // Release linked InventoryUnit back to IN_STOCK
-          const unitsToRestore = orderItem.inventoryUnits
+          // Release linked SOLD InventoryUnit back to IN_STOCK
+          const unitsToRestore = soldUnits
             .slice(0, line.quantity)
             .map((u) => u.id);
           if (unitsToRestore.length > 0) {
             await tx.inventoryUnit.updateMany({
-              where: { id: { in: unitsToRestore } },
+              where: { id: { in: unitsToRestore }, status: "SOLD" },
               data: {
                 status: "IN_STOCK",
                 orderItemId: null,
@@ -159,13 +198,13 @@ export async function POST(request: Request) {
           parsed.data.condition === "DEFECTIVE" ||
           parsed.data.condition === "DAMAGED"
         ) {
-          // Mark linked InventoryUnit as DEFECTIVE so its cost is captured as a P&L write-off
-          const unitsToWriteOff = orderItem.inventoryUnits
+          // Mark linked SOLD InventoryUnit as DEFECTIVE so its cost is captured as a P&L write-off
+          const unitsToWriteOff = soldUnits
             .slice(0, line.quantity)
             .map((u) => u.id);
           if (unitsToWriteOff.length > 0) {
             await tx.inventoryUnit.updateMany({
-              where: { id: { in: unitsToWriteOff } },
+              where: { id: { in: unitsToWriteOff }, status: "SOLD" },
               data: { status: "DEFECTIVE" },
             });
           }
@@ -182,7 +221,7 @@ export async function POST(request: Request) {
           status: "RECEIVED",
           adminNote: parsed.data.adminNote || null,
           items: {
-            create: parsed.data.items.map((l) => ({
+            create: dedupedItems.map((l) => ({
               orderItemId: l.orderItemId,
               quantity: l.quantity,
             })),
@@ -190,7 +229,7 @@ export async function POST(request: Request) {
         },
       });
 
-      if (totalReturnedQty >= totalOrderQty) {
+      if (alreadyReturnedTotal + newReturnedQty >= totalOrderQty) {
         await tx.order.update({
           where: { id: order.id },
           data: { status: "RETURNED" },

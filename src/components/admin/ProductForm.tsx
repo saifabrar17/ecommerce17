@@ -108,6 +108,9 @@ interface ProductFormProps {
   categories: CategoryOption[];
   brands: BrandOption[];
   initialProduct?: InitialProductData;
+  embedded?: boolean;
+  onSaved?: () => void | Promise<void>;
+  onCancel?: () => void;
 }
 
 type TabKey = "basic" | "content" | "variants" | "specs" | "media";
@@ -140,6 +143,9 @@ export function ProductForm({
   categories,
   brands,
   initialProduct,
+  embedded = false,
+  onSaved,
+  onCancel,
 }: ProductFormProps) {
   const router = useRouter();
   const toast = useToast();
@@ -502,8 +508,12 @@ export function ProductForm({
       toast.success(
         isEditing ? "Product updated successfully." : "Product created successfully."
       );
-      router.push("/admin/products");
-      router.refresh();
+      if (onSaved) {
+        await onSaved();
+      } else {
+        router.push("/admin/products");
+        router.refresh();
+      }
     } catch {
       toast.error("Network error while saving product.");
     } finally {
@@ -515,27 +525,29 @@ export function ProductForm({
 
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <Link
-            href="/admin/products"
-            className="text-xs font-medium text-zinc-500 hover:text-zinc-900"
-          >
-            &larr; Back to Products
-          </Link>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-zinc-900">
-            {isEditing ? `Edit: ${initialProduct?.name}` : "Create New Product"}
-          </h1>
-        </div>
+      {!embedded && (
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <Link
+              href="/admin/products"
+              className="text-xs font-medium text-zinc-500 hover:text-zinc-900"
+            >
+              &larr; Back to Products
+            </Link>
+            <h1 className="mt-1 text-2xl font-semibold tracking-tight text-zinc-900">
+              {isEditing ? `Edit: ${initialProduct?.name}` : "Create New Product"}
+            </h1>
+          </div>
 
-        <button
-          type="submit"
-          disabled={saving}
-          className="rounded-lg bg-zinc-900 px-5 py-2.5 text-sm font-medium text-white hover:bg-zinc-800 disabled:opacity-50"
-        >
-          {saving ? "Saving..." : isEditing ? "Save Changes" : "Create Product"}
-        </button>
-      </div>
+          <button
+            type="submit"
+            disabled={saving}
+            className="rounded-lg bg-zinc-900 px-5 py-2.5 text-sm font-medium text-white hover:bg-zinc-800 disabled:opacity-50"
+          >
+            {saving ? "Saving..." : isEditing ? "Save Changes" : "Create Product"}
+          </button>
+        </div>
+      )}
 
       {/* Tab Bar */}
       <div className="rounded-xl border border-zinc-200 bg-white shadow-xs">
@@ -1306,6 +1318,28 @@ export function ProductForm({
           )}
         </div>
       </div>
+
+      {embedded && (
+        <div className="flex items-center justify-end gap-3 border-t border-zinc-200 pt-4">
+          {onCancel && (
+            <button
+              type="button"
+              disabled={saving}
+              onClick={onCancel}
+              className="rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 disabled:opacity-50"
+            >
+              Cancel
+            </button>
+          )}
+          <button
+            type="submit"
+            disabled={saving}
+            className="rounded-lg bg-zinc-900 px-5 py-2 text-sm font-medium text-white hover:bg-zinc-800 disabled:opacity-50"
+          >
+            {saving ? "Saving..." : isEditing ? "Save Changes" : "Create Product"}
+          </button>
+        </div>
+      )}
     </form>
   );
 }

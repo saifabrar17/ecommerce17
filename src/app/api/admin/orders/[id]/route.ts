@@ -177,11 +177,19 @@ export async function PATCH(
       const discountTotal = parsed.data.discountTotal ?? existing.discountTotal;
       const grandTotal = Math.max(0, existing.subtotal + deliveryFee - discountTotal);
 
-      // 1. Atomic stock deduction when confirming PENDING_CONFIRMATION -> CONFIRMED
+      // 1. Atomic status claim + stock deduction when confirming PENDING_CONFIRMATION -> CONFIRMED
       if (
         existing.status === "PENDING_CONFIRMATION" &&
         nextStatus === "CONFIRMED"
       ) {
+        const claimed = await tx.order.updateMany({
+          where: { id, status: "PENDING_CONFIRMATION" },
+          data: { status: "CONFIRMED" },
+        });
+        if (claimed.count === 0) {
+          throw new Error("STATUS_CHANGED");
+        }
+
         for (const item of existing.items) {
           if (item.itemFulfillmentMode === "IN_STOCK") {
             const dec = await tx.productVariant.updateMany({
@@ -215,8 +223,16 @@ export async function PATCH(
         }
       }
 
-      // 3. When marked DELIVERED, mark assigned InventoryUnits as SOLD and activate warranty
+      // 3. When marked DELIVERED, atomically claim transition, mark assigned InventoryUnits as SOLD and activate warranty
       if (nextStatus === "DELIVERED" && existing.status !== "DELIVERED") {
+        const claimedDelivered = await tx.order.updateMany({
+          where: { id, status: { not: "DELIVERED" } },
+          data: { status: "DELIVERED" },
+        });
+        if (claimedDelivered.count === 0) {
+          throw new Error("STATUS_CHANGED");
+        }
+
         const now = new Date();
         for (const item of existing.items) {
           if (item.inventoryUnits.length > 0) {
@@ -259,6 +275,12 @@ export async function PATCH(
     if (error instanceof Error) {
       if (error.message === "NOT_FOUND") {
         return NextResponse.json({ error: "Order not found." }, { status: 404 });
+      }
+      if (error.message === "STATUS_CHANGED") {
+        return NextResponse.json(
+          { error: "Order status was already updated by another request. Please refresh." },
+          { status: 409 }
+        );
       }
       if (error.message.startsWith("INSUFFICIENT_STOCK:")) {
         return NextResponse.json(

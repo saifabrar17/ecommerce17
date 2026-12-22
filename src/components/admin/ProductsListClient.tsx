@@ -1,9 +1,14 @@
 "use client";
 
-import Link from "next/link";
 import { useMemo, useState } from "react";
 import { formatBdt } from "@/lib/admin-utils";
+import { AdminModal } from "@/components/admin/AdminModal";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
+import {
+  type CategoryOption,
+  type InitialProductData,
+  ProductForm,
+} from "@/components/admin/ProductForm";
 import { useToast } from "@/components/admin/ToastProvider";
 
 export interface ProductListRow {
@@ -34,7 +39,7 @@ interface FilterOption {
 
 interface ProductsListClientProps {
   initialProducts: ProductListRow[];
-  categories: FilterOption[];
+  categories: CategoryOption[];
   brands: FilterOption[];
 }
 
@@ -59,6 +64,12 @@ export function ProductsListClient({
   const [deleteTarget, setDeleteTarget] = useState<ProductListRow | null>(null);
   const [deleting, setDeleting] = useState(false);
 
+  // Modal state
+  const [modalOpen, setModalOpen] = useState(false);
+  const [loadingDetail, setLoadingDetail] = useState(false);
+  const [editingProduct, setEditingProduct] = useState<InitialProductData | null>(null);
+  const [modalKey, setModalKey] = useState(0);
+
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return products.filter((p) => {
@@ -78,6 +89,102 @@ export function ProductsListClient({
       return true;
     });
   }, [products, search, categoryId, brandId, mode, publishedFilter]);
+
+  function closeModal() {
+    setModalOpen(false);
+    setLoadingDetail(false);
+    setEditingProduct(null);
+  }
+
+  function openCreateModal() {
+    setEditingProduct(null);
+    setLoadingDetail(false);
+    setModalKey((k) => k + 1);
+    setModalOpen(true);
+  }
+
+  async function openEditModal(product: ProductListRow) {
+    setEditingProduct(null);
+    setModalOpen(true);
+    setLoadingDetail(true);
+    try {
+      const res = await fetch(`/api/admin/products/${product.id}`);
+      const data = await res.json();
+      if (!res.ok || !data.product) {
+        toast.error(data.error ?? "Failed to load product details.");
+        closeModal();
+        return;
+      }
+      const p = data.product;
+      setEditingProduct({
+        id: p.id,
+        name: p.name,
+        slug: p.slug,
+        productCode: p.productCode,
+        brandId: p.brandId,
+        categoryId: p.categoryId,
+        regularPrice: p.regularPrice,
+        salePrice: p.salePrice ?? null,
+        keyFeatures: p.keyFeatures ?? [],
+        description: p.description ?? "",
+        warrantyInfo: p.warrantyInfo ?? null,
+        authenticityNote: p.authenticityNote ?? null,
+        fulfillmentMode: p.fulfillmentMode,
+        preBookEtaText: p.preBookEtaText ?? null,
+        isPublished: p.isPublished,
+        isFeatured: p.isFeatured,
+        variants: (p.variants ?? []).map((v: Record<string, unknown>) => ({
+          id: String(v.id),
+          sku: String(v.sku),
+          label: String(v.label),
+          priceOverride: v.priceOverride != null ? Number(v.priceOverride) : null,
+          stockQty: Number(v.stockQty ?? 0),
+          preBookLimit: v.preBookLimit != null ? Number(v.preBookLimit) : null,
+          requiresSerial: Boolean(v.requiresSerial),
+          warrantyMonths: Number(v.warrantyMonths ?? 0),
+          costRmb: v.costRmb != null ? String(v.costRmb) : null,
+          exchangeRate: v.exchangeRate != null ? String(v.exchangeRate) : null,
+          shippingCostBdt: Number(v.shippingCostBdt ?? 0),
+          otherCostBdt: Number(v.otherCostBdt ?? 0),
+        })),
+        specValues: (p.specValues ?? []).map((s: { templateId: string; value: string }) => ({
+          templateId: s.templateId,
+          value: s.value,
+        })),
+        media: (p.media ?? []).map((m: Record<string, unknown>) => ({
+          id: String(m.id),
+          type: m.type as "IMAGE" | "VIDEO",
+          url: String(m.url),
+          provider: m.provider as "CLOUDINARY" | "R2" | "S3",
+          publicId: m.publicId != null ? String(m.publicId) : null,
+          isPrimary: Boolean(m.isPrimary),
+        })),
+      });
+      setModalKey((k) => k + 1);
+    } catch {
+      toast.error("Network error while loading product details.");
+      closeModal();
+    } finally {
+      setLoadingDetail(false);
+    }
+  }
+
+  async function refreshProducts() {
+    try {
+      const res = await fetch("/api/admin/products");
+      const data = await res.json();
+      if (res.ok && Array.isArray(data.products)) {
+        setProducts(data.products);
+      }
+    } catch {
+      toast.error("Failed to refresh products list.");
+    }
+  }
+
+  async function handleProductSaved() {
+    closeModal();
+    await refreshProducts();
+  }
 
   async function confirmDelete() {
     if (!deleteTarget) return;
@@ -112,12 +219,13 @@ export function ProductsListClient({
             Manage products, variants, RMB-to-BDT landed costs, specs, and Cloudinary media.
           </p>
         </div>
-        <Link
-          href="/admin/products/new"
+        <button
+          type="button"
+          onClick={openCreateModal}
           className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800"
         >
-          + Add Product
-        </Link>
+          + Add New
+        </button>
       </div>
 
       {/* Search & Filters */}
@@ -257,12 +365,13 @@ export function ProductsListClient({
                             </div>
                           )}
                           <div className="min-w-0">
-                            <Link
-                              href={`/admin/products/${p.id}`}
-                              className="block truncate font-medium text-zinc-900 hover:underline"
+                            <button
+                              type="button"
+                              onClick={() => openEditModal(p)}
+                              className="block truncate text-left font-medium text-zinc-900 hover:underline"
                             >
                               {p.name}
-                            </Link>
+                            </button>
                             <div className="font-mono text-xs text-zinc-500">
                               {p.productCode} • {p.variants.length} var
                             </div>
@@ -312,12 +421,13 @@ export function ProductsListClient({
                       </td>
                       <td className="px-4 py-3 text-right">
                         <div className="flex justify-end gap-2">
-                          <Link
-                            href={`/admin/products/${p.id}`}
+                          <button
+                            type="button"
+                            onClick={() => openEditModal(p)}
                             className="rounded border border-zinc-200 px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-100"
                           >
                             Edit
-                          </Link>
+                          </button>
                           <button
                             type="button"
                             onClick={() => setDeleteTarget(p)}
@@ -335,6 +445,35 @@ export function ProductsListClient({
           </table>
         </div>
       </div>
+
+      <AdminModal
+        open={modalOpen}
+        title={editingProduct ? `Edit Product: ${editingProduct.name}` : "Add New Product"}
+        description={
+          editingProduct
+            ? "Update product details, variants, landed costing, specifications, and media."
+            : "Create a new product with variants, landed costing, specifications, and media."
+        }
+        size="xl"
+        busy={loadingDetail}
+        onClose={closeModal}
+      >
+        {loadingDetail ? (
+          <div className="flex items-center justify-center py-16 text-sm text-zinc-500">
+            Loading product details...
+          </div>
+        ) : (
+          <ProductForm
+            key={modalKey}
+            embedded
+            categories={categories}
+            brands={brands}
+            initialProduct={editingProduct ?? undefined}
+            onSaved={handleProductSaved}
+            onCancel={closeModal}
+          />
+        )}
+      </AdminModal>
 
       <ConfirmDialog
         open={Boolean(deleteTarget)}

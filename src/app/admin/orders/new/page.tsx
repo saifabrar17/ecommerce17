@@ -1,9 +1,16 @@
 import { Suspense } from "react";
+import { redirect } from "next/navigation";
+import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { getEffectivePrice } from "@/lib/store-utils";
 import { OfflineOrderForm, type VariantOption } from "@/components/admin/OfflineOrderForm";
 
 async function OfflineOrderLoader() {
+  const session = await requireAdmin();
+  if (!session) {
+    redirect("/login?callbackUrl=/admin/orders/new");
+  }
+
   const rows = await db.productVariant.findMany({
     orderBy: [{ product: { name: "asc" } }, { label: "asc" }],
     select: {

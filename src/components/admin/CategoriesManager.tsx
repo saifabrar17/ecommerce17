@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { slugify } from "@/lib/admin-utils";
+import { AdminModal } from "@/components/admin/AdminModal";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
 import { useToast } from "@/components/admin/ToastProvider";
 
@@ -41,6 +42,7 @@ export function CategoriesManager({ initialCategories }: CategoriesManagerProps)
   );
 
   // Category form state
+  const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
@@ -72,6 +74,16 @@ export function CategoriesManager({ initialCategories }: CategoriesManagerProps)
     setIsActive(true);
   }
 
+  function closeCategoryModal() {
+    setModalOpen(false);
+    resetCategoryForm();
+  }
+
+  function openCreateCategory() {
+    resetCategoryForm();
+    setModalOpen(true);
+  }
+
   function startEditCategory(cat: CategoryRow) {
     setEditingId(cat.id);
     setName(cat.name);
@@ -80,6 +92,7 @@ export function CategoriesManager({ initialCategories }: CategoriesManagerProps)
     setParentId(cat.parentId ?? "");
     setImageUrl(cat.imageUrl ?? "");
     setIsActive(cat.isActive);
+    setModalOpen(true);
   }
 
   async function refreshCategories(nextSelectedId?: string) {
@@ -127,7 +140,7 @@ export function CategoriesManager({ initialCategories }: CategoriesManagerProps)
 
       await refreshCategories(data.category?.id);
       toast.success(editingId ? "Category updated." : "Category created.");
-      resetCategoryForm();
+      closeCategoryModal();
     } catch {
       toast.error("Network error while saving category.");
     } finally {
@@ -229,124 +242,240 @@ export function CategoriesManager({ initialCategories }: CategoriesManagerProps)
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">
-          Categories &amp; Spec Templates
-        </h1>
-        <p className="mt-1 text-sm text-zinc-500">
-          Manage product categories and define reusable spec keys for Product Detail and
-          Compare views.
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">
+            Categories &amp; Spec Templates
+          </h1>
+          <p className="mt-1 text-sm text-zinc-500">
+            Manage product categories and define reusable spec keys for Product Detail and
+            Compare views.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={openCreateCategory}
+          className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800"
+        >
+          + Add New
+        </button>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-12">
-        {/* Left: Category Form */}
-        <section className="rounded-xl border border-zinc-200 bg-white p-5 shadow-xs lg:col-span-5">
-          <div className="flex items-center justify-between">
-            <h2 className="text-base font-semibold text-zinc-900">
-              {editingId ? "Edit Category" : "New Category"}
-            </h2>
-            {editingId && (
-              <button
-                type="button"
-                onClick={resetCategoryForm}
-                className="text-xs font-medium text-zinc-500 hover:text-zinc-900"
-              >
-                Cancel edit
-              </button>
-            )}
+      {/* Full-width Categories Table */}
+      <section className="rounded-xl border border-zinc-200 bg-white shadow-xs">
+        <div className="border-b border-zinc-200 px-5 py-4">
+          <h2 className="text-base font-semibold text-zinc-900">
+            All Categories ({categories.length})
+          </h2>
+        </div>
+
+        <div
+          tabIndex={0}
+          role="region"
+          aria-label="Categories list"
+          className="max-h-[420px] overflow-auto"
+        >
+          <table className="w-full border-collapse text-left text-sm">
+            <thead className="sticky top-0 z-10 border-b border-zinc-200 bg-zinc-50 text-xs font-semibold uppercase tracking-wider text-zinc-500">
+              <tr>
+                <th className="px-4 py-3">Category</th>
+                <th className="px-4 py-3">Products</th>
+                <th className="px-4 py-3">Specs</th>
+                <th className="px-4 py-3">Status</th>
+                <th className="px-4 py-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-zinc-100">
+              {categories.length === 0 ? (
+                <tr>
+                  <td colSpan={5} className="px-4 py-8 text-center text-zinc-500">
+                    No categories yet. Click &ldquo;+ Add New&rdquo; to create your first category.
+                  </td>
+                </tr>
+              ) : (
+                categories.map((cat) => {
+                  const isSelected = cat.id === selectedId;
+                  return (
+                    <tr
+                      key={cat.id}
+                      className={isSelected ? "bg-zinc-50" : "hover:bg-zinc-50/70"}
+                    >
+                      <td className="px-4 py-3">
+                        <button
+                          type="button"
+                          onClick={() => setSelectedId(cat.id)}
+                          className="text-left font-medium text-zinc-900 hover:underline"
+                        >
+                          {cat.name}
+                        </button>
+                        <div className="text-xs text-zinc-500">
+                          /{cat.slug}
+                          {cat.parent ? ` • Parent: ${cat.parent.name}` : ""}
+                        </div>
+                      </td>
+                      <td className="px-4 py-3 text-zinc-700">{cat._count.products}</td>
+                      <td className="px-4 py-3 text-zinc-700">
+                        {cat.specTemplates.length}
+                      </td>
+                      <td className="px-4 py-3">
+                        <button
+                          type="button"
+                          onClick={() => toggleActive(cat)}
+                          className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                            cat.isActive
+                              ? "bg-emerald-100 text-emerald-800"
+                              : "bg-zinc-100 text-zinc-600"
+                          }`}
+                        >
+                          {cat.isActive ? "Active" : "Hidden"}
+                        </button>
+                      </td>
+                      <td className="px-4 py-3 text-right">
+                        <div className="flex justify-end gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setSelectedId(cat.id)}
+                            className="rounded border border-zinc-200 px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-100"
+                          >
+                            Specs
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => startEditCategory(cat)}
+                            className="rounded border border-zinc-200 px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-100"
+                          >
+                            Edit
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setDeleteTarget(cat)}
+                            className="rounded border border-red-200 px-2.5 py-1 text-xs font-medium text-red-600 hover:bg-red-50"
+                          >
+                            Delete
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <AdminModal
+        open={modalOpen}
+        title={editingId ? "Edit Category" : "New Category"}
+        description={
+          editingId
+            ? "Update category details and visibility."
+            : "Create a product category for the catalog."
+        }
+        size="md"
+        busy={savingCategory}
+        onClose={closeCategoryModal}
+      >
+        <form onSubmit={handleCategorySubmit} className="space-y-4">
+          <div>
+            <label htmlFor="cat-name" className="mb-1 block text-sm font-medium text-zinc-700">
+              Name *
+            </label>
+            <input
+              id="cat-name"
+              type="text"
+              required
+              autoFocus
+              value={name}
+              onChange={(e) => {
+                const val = e.target.value;
+                setName(val);
+                if (!slugTouched) setSlug(slugify(val));
+              }}
+              placeholder="e.g. Mobile Phones"
+              className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-900 outline-none focus:border-zinc-900"
+            />
           </div>
 
-          <form onSubmit={handleCategorySubmit} className="mt-4 space-y-4">
-            <div>
-              <label htmlFor="cat-name" className="mb-1 block text-sm font-medium text-zinc-700">
-                Name *
-              </label>
-              <input
-                id="cat-name"
-                type="text"
-                required
-                value={name}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  setName(val);
-                  if (!slugTouched) setSlug(slugify(val));
-                }}
-                placeholder="e.g. Mobile Phones"
-                className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-900 outline-none focus:border-zinc-900"
-              />
-            </div>
+          <div>
+            <label htmlFor="cat-slug" className="mb-1 block text-sm font-medium text-zinc-700">
+              Slug *
+            </label>
+            <input
+              id="cat-slug"
+              type="text"
+              required
+              value={slug}
+              onChange={(e) => {
+                setSlugTouched(true);
+                setSlug(e.target.value);
+              }}
+              placeholder="mobile-phones"
+              className="w-full rounded-lg border border-zinc-300 px-3 py-2 font-mono text-sm text-zinc-900 outline-none focus:border-zinc-900"
+            />
+          </div>
 
-            <div>
-              <label htmlFor="cat-slug" className="mb-1 block text-sm font-medium text-zinc-700">
-                Slug *
-              </label>
-              <input
-                id="cat-slug"
-                type="text"
-                required
-                value={slug}
-                onChange={(e) => {
-                  setSlugTouched(true);
-                  setSlug(e.target.value);
-                }}
-                placeholder="mobile-phones"
-                className="w-full rounded-lg border border-zinc-300 px-3 py-2 font-mono text-sm text-zinc-900 outline-none focus:border-zinc-900"
-              />
-            </div>
+          <div>
+            <label htmlFor="cat-parent" className="mb-1 block text-sm font-medium text-zinc-700">
+              Parent Category
+            </label>
+            <select
+              id="cat-parent"
+              value={parentId}
+              onChange={(e) => setParentId(e.target.value)}
+              className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-zinc-900"
+            >
+              <option value="">None (Top-level)</option>
+              {categories
+                .filter((c) => c.id !== editingId)
+                .map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+            </select>
+          </div>
 
-            <div>
-              <label htmlFor="cat-parent" className="mb-1 block text-sm font-medium text-zinc-700">
-                Parent Category
-              </label>
-              <select
-                id="cat-parent"
-                value={parentId}
-                onChange={(e) => setParentId(e.target.value)}
-                className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-zinc-900"
-              >
-                <option value="">None (Top-level)</option>
-                {categories
-                  .filter((c) => c.id !== editingId)
-                  .map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-              </select>
-            </div>
+          <div>
+            <label htmlFor="cat-image" className="mb-1 block text-sm font-medium text-zinc-700">
+              Image URL
+            </label>
+            <input
+              id="cat-image"
+              type="url"
+              value={imageUrl}
+              onChange={(e) => setImageUrl(e.target.value)}
+              placeholder="https://res.cloudinary.com/..."
+              className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-900 outline-none focus:border-zinc-900"
+            />
+          </div>
 
-            <div>
-              <label htmlFor="cat-image" className="mb-1 block text-sm font-medium text-zinc-700">
-                Image URL
-              </label>
-              <input
-                id="cat-image"
-                type="url"
-                value={imageUrl}
-                onChange={(e) => setImageUrl(e.target.value)}
-                placeholder="https://res.cloudinary.com/..."
-                className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-900 outline-none focus:border-zinc-900"
-              />
-            </div>
+          <div className="flex items-center gap-2">
+            <input
+              id="cat-active"
+              type="checkbox"
+              checked={isActive}
+              onChange={(e) => setIsActive(e.target.checked)}
+              className="h-4 w-4 rounded border-zinc-300 accent-zinc-900"
+            />
+            <label htmlFor="cat-active" className="text-sm text-zinc-700">
+              Active on storefront
+            </label>
+          </div>
 
-            <div className="flex items-center gap-2">
-              <input
-                id="cat-active"
-                type="checkbox"
-                checked={isActive}
-                onChange={(e) => setIsActive(e.target.checked)}
-                className="h-4 w-4 rounded border-zinc-300 accent-zinc-900"
-              />
-              <label htmlFor="cat-active" className="text-sm text-zinc-700">
-                Active on storefront
-              </label>
-            </div>
-
+          <div className="flex items-center justify-end gap-3 border-t border-zinc-200 pt-4">
+            <button
+              type="button"
+              disabled={savingCategory}
+              onClick={closeCategoryModal}
+              className="rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 disabled:opacity-50"
+            >
+              Cancel
+            </button>
             <button
               type="submit"
               disabled={savingCategory}
-              className="w-full rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800 disabled:opacity-50"
+              className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800 disabled:opacity-50"
             >
               {savingCategory
                 ? "Saving..."
@@ -354,112 +483,9 @@ export function CategoriesManager({ initialCategories }: CategoriesManagerProps)
                   ? "Update Category"
                   : "Create Category"}
             </button>
-          </form>
-        </section>
-
-        {/* Right: Categories Table */}
-        <section className="rounded-xl border border-zinc-200 bg-white shadow-xs lg:col-span-7">
-          <div className="border-b border-zinc-200 px-5 py-4">
-            <h2 className="text-base font-semibold text-zinc-900">
-              All Categories ({categories.length})
-            </h2>
           </div>
-
-          <div
-            tabIndex={0}
-            role="region"
-            aria-label="Categories list"
-            className="max-h-[420px] overflow-auto"
-          >
-            <table className="w-full border-collapse text-left text-sm">
-              <thead className="sticky top-0 z-10 border-b border-zinc-200 bg-zinc-50 text-xs font-semibold uppercase tracking-wider text-zinc-500">
-                <tr>
-                  <th className="px-4 py-3">Category</th>
-                  <th className="px-4 py-3">Products</th>
-                  <th className="px-4 py-3">Specs</th>
-                  <th className="px-4 py-3">Status</th>
-                  <th className="px-4 py-3 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-zinc-100">
-                {categories.length === 0 ? (
-                  <tr>
-                    <td colSpan={5} className="px-4 py-8 text-center text-zinc-500">
-                      No categories yet. Create your first category.
-                    </td>
-                  </tr>
-                ) : (
-                  categories.map((cat) => {
-                    const isSelected = cat.id === selectedId;
-                    return (
-                      <tr
-                        key={cat.id}
-                        className={isSelected ? "bg-zinc-50" : "hover:bg-zinc-50/70"}
-                      >
-                        <td className="px-4 py-3">
-                          <button
-                            type="button"
-                            onClick={() => setSelectedId(cat.id)}
-                            className="text-left font-medium text-zinc-900 hover:underline"
-                          >
-                            {cat.name}
-                          </button>
-                          <div className="text-xs text-zinc-500">
-                            /{cat.slug}
-                            {cat.parent ? ` • Parent: ${cat.parent.name}` : ""}
-                          </div>
-                        </td>
-                        <td className="px-4 py-3 text-zinc-700">{cat._count.products}</td>
-                        <td className="px-4 py-3 text-zinc-700">
-                          {cat.specTemplates.length}
-                        </td>
-                        <td className="px-4 py-3">
-                          <button
-                            type="button"
-                            onClick={() => toggleActive(cat)}
-                            className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                              cat.isActive
-                                ? "bg-emerald-100 text-emerald-800"
-                                : "bg-zinc-100 text-zinc-600"
-                            }`}
-                          >
-                            {cat.isActive ? "Active" : "Hidden"}
-                          </button>
-                        </td>
-                        <td className="px-4 py-3 text-right">
-                          <div className="flex justify-end gap-2">
-                            <button
-                              type="button"
-                              onClick={() => setSelectedId(cat.id)}
-                              className="rounded border border-zinc-200 px-2 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-100"
-                            >
-                              Specs
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => startEditCategory(cat)}
-                              className="rounded border border-zinc-200 px-2 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-100"
-                            >
-                              Edit
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setDeleteTarget(cat)}
-                              className="rounded border border-red-200 px-2 py-1 text-xs font-medium text-red-600 hover:bg-red-50"
-                            >
-                              Delete
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })
-                )}
-              </tbody>
-            </table>
-          </div>
-        </section>
-      </div>
+        </form>
+      </AdminModal>
 
       {/* Spec Templates Manager for Selected Category */}
       <section className="rounded-xl border border-zinc-200 bg-white p-5 shadow-xs">

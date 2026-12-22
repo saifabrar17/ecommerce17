@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { slugify } from "@/lib/admin-utils";
+import { AdminModal } from "@/components/admin/AdminModal";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
 import { useToast } from "@/components/admin/ToastProvider";
 
@@ -22,6 +23,7 @@ interface BrandsManagerProps {
 export function BrandsManager({ initialBrands }: BrandsManagerProps) {
   const toast = useToast();
   const [brands, setBrands] = useState<BrandRow[]>(initialBrands);
+  const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
@@ -39,12 +41,23 @@ export function BrandsManager({ initialBrands }: BrandsManagerProps) {
     setLogoUrl("");
   }
 
+  function closeModal() {
+    setModalOpen(false);
+    resetForm();
+  }
+
+  function openCreate() {
+    resetForm();
+    setModalOpen(true);
+  }
+
   function startEdit(brand: BrandRow) {
     setEditingId(brand.id);
     setName(brand.name);
     setSlug(brand.slug);
     setSlugTouched(true);
     setLogoUrl(brand.logoUrl ?? "");
+    setModalOpen(true);
   }
 
   async function refreshBrands() {
@@ -81,7 +94,7 @@ export function BrandsManager({ initialBrands }: BrandsManagerProps) {
 
       await refreshBrands();
       toast.success(editingId ? "Brand updated." : "Brand created.");
-      resetForm();
+      closeModal();
     } catch {
       toast.error("Network error while saving brand.");
     } finally {
@@ -114,171 +127,185 @@ export function BrandsManager({ initialBrands }: BrandsManagerProps) {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">Brands</h1>
-        <p className="mt-1 text-sm text-zinc-500">
-          Manage product brands (e.g., Anker, Ugreen, Xiaomi, Apple) used across catalog
-          filters and product pages.
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">Brands</h1>
+          <p className="mt-1 text-sm text-zinc-500">
+            Manage product brands (e.g., Anker, Ugreen, Xiaomi, Apple) used across catalog
+            filters and product pages.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={openCreate}
+          className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800"
+        >
+          + Add New
+        </button>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-12">
-        <section className="rounded-xl border border-zinc-200 bg-white p-5 shadow-xs lg:col-span-5">
-          <div className="flex items-center justify-between">
-            <h2 className="text-base font-semibold text-zinc-900">
-              {editingId ? "Edit Brand" : "New Brand"}
-            </h2>
-            {editingId && (
-              <button
-                type="button"
-                onClick={resetForm}
-                className="text-xs font-medium text-zinc-500 hover:text-zinc-900"
-              >
-                Cancel edit
-              </button>
-            )}
+      <section className="rounded-xl border border-zinc-200 bg-white shadow-xs">
+        <div className="border-b border-zinc-200 px-5 py-4">
+          <h2 className="text-base font-semibold text-zinc-900">
+            All Brands ({brands.length})
+          </h2>
+        </div>
+
+        <div
+          tabIndex={0}
+          role="region"
+          aria-label="Brands list"
+          className="max-h-[560px] overflow-auto"
+        >
+          <table className="w-full border-collapse text-left text-sm">
+            <thead className="sticky top-0 z-10 border-b border-zinc-200 bg-zinc-50 text-xs font-semibold uppercase tracking-wider text-zinc-500">
+              <tr>
+                <th className="px-4 py-3">Brand</th>
+                <th className="px-4 py-3">Slug</th>
+                <th className="px-4 py-3">Products</th>
+                <th className="px-4 py-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-zinc-100">
+              {brands.length === 0 ? (
+                <tr>
+                  <td colSpan={4} className="px-4 py-8 text-center text-zinc-500">
+                    No brands found. Click &ldquo;+ Add New&rdquo; to create one.
+                  </td>
+                </tr>
+              ) : (
+                brands.map((brand) => (
+                  <tr key={brand.id} className="hover:bg-zinc-50/70">
+                    <td className="px-4 py-3 font-medium text-zinc-900">
+                      <div className="flex items-center gap-2.5">
+                        {brand.logoUrl ? (
+                          <img
+                            src={brand.logoUrl}
+                            alt={`${brand.name} logo`}
+                            className="h-7 w-7 rounded border border-zinc-200 object-contain bg-white"
+                          />
+                        ) : (
+                          <div className="flex h-7 w-7 items-center justify-center rounded border border-zinc-200 bg-zinc-100 text-xs font-semibold text-zinc-500">
+                            {brand.name.slice(0, 1).toUpperCase()}
+                          </div>
+                        )}
+                        <span>{brand.name}</span>
+                      </div>
+                    </td>
+                    <td className="px-4 py-3 font-mono text-xs text-zinc-600">
+                      {brand.slug}
+                    </td>
+                    <td className="px-4 py-3 text-zinc-700">{brand._count.products}</td>
+                    <td className="px-4 py-3 text-right">
+                      <div className="flex justify-end gap-2">
+                        <button
+                          type="button"
+                          onClick={() => startEdit(brand)}
+                          className="rounded border border-zinc-200 px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-100"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setDeleteTarget(brand)}
+                          className="rounded border border-red-200 px-2.5 py-1 text-xs font-medium text-red-600 hover:bg-red-50"
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <AdminModal
+        open={modalOpen}
+        title={editingId ? "Edit Brand" : "New Brand"}
+        description={
+          editingId
+            ? "Update brand name, slug, or logo."
+            : "Add a new brand to your catalog."
+        }
+        size="md"
+        busy={saving}
+        onClose={closeModal}
+      >
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label htmlFor="brand-name" className="mb-1 block text-sm font-medium text-zinc-700">
+              Name *
+            </label>
+            <input
+              id="brand-name"
+              type="text"
+              required
+              autoFocus
+              value={name}
+              onChange={(e) => {
+                const val = e.target.value;
+                setName(val);
+                if (!slugTouched) setSlug(slugify(val));
+              }}
+              placeholder="e.g. Anker"
+              className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-900 outline-none focus:border-zinc-900"
+            />
           </div>
 
-          <form onSubmit={handleSubmit} className="mt-4 space-y-4">
-            <div>
-              <label htmlFor="brand-name" className="mb-1 block text-sm font-medium text-zinc-700">
-                Name *
-              </label>
-              <input
-                id="brand-name"
-                type="text"
-                required
-                value={name}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  setName(val);
-                  if (!slugTouched) setSlug(slugify(val));
-                }}
-                placeholder="e.g. Anker"
-                className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-900 outline-none focus:border-zinc-900"
-              />
-            </div>
+          <div>
+            <label htmlFor="brand-slug" className="mb-1 block text-sm font-medium text-zinc-700">
+              Slug *
+            </label>
+            <input
+              id="brand-slug"
+              type="text"
+              required
+              value={slug}
+              onChange={(e) => {
+                setSlugTouched(true);
+                setSlug(e.target.value);
+              }}
+              placeholder="anker"
+              className="w-full rounded-lg border border-zinc-300 px-3 py-2 font-mono text-sm text-zinc-900 outline-none focus:border-zinc-900"
+            />
+          </div>
 
-            <div>
-              <label htmlFor="brand-slug" className="mb-1 block text-sm font-medium text-zinc-700">
-                Slug *
-              </label>
-              <input
-                id="brand-slug"
-                type="text"
-                required
-                value={slug}
-                onChange={(e) => {
-                  setSlugTouched(true);
-                  setSlug(e.target.value);
-                }}
-                placeholder="anker"
-                className="w-full rounded-lg border border-zinc-300 px-3 py-2 font-mono text-sm text-zinc-900 outline-none focus:border-zinc-900"
-              />
-            </div>
+          <div>
+            <label htmlFor="brand-logo" className="mb-1 block text-sm font-medium text-zinc-700">
+              Logo URL
+            </label>
+            <input
+              id="brand-logo"
+              type="url"
+              value={logoUrl}
+              onChange={(e) => setLogoUrl(e.target.value)}
+              placeholder="https://res.cloudinary.com/..."
+              className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-900 outline-none focus:border-zinc-900"
+            />
+          </div>
 
-            <div>
-              <label htmlFor="brand-logo" className="mb-1 block text-sm font-medium text-zinc-700">
-                Logo URL
-              </label>
-              <input
-                id="brand-logo"
-                type="url"
-                value={logoUrl}
-                onChange={(e) => setLogoUrl(e.target.value)}
-                placeholder="https://res.cloudinary.com/..."
-                className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-900 outline-none focus:border-zinc-900"
-              />
-            </div>
-
+          <div className="flex items-center justify-end gap-3 border-t border-zinc-200 pt-4">
+            <button
+              type="button"
+              disabled={saving}
+              onClick={closeModal}
+              className="rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 disabled:opacity-50"
+            >
+              Cancel
+            </button>
             <button
               type="submit"
               disabled={saving}
-              className="w-full rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800 disabled:opacity-50"
+              className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800 disabled:opacity-50"
             >
               {saving ? "Saving..." : editingId ? "Update Brand" : "Create Brand"}
             </button>
-          </form>
-        </section>
-
-        <section className="rounded-xl border border-zinc-200 bg-white shadow-xs lg:col-span-7">
-          <div className="border-b border-zinc-200 px-5 py-4">
-            <h2 className="text-base font-semibold text-zinc-900">
-              All Brands ({brands.length})
-            </h2>
           </div>
-
-          <div
-            tabIndex={0}
-            role="region"
-            aria-label="Brands list"
-            className="max-h-[480px] overflow-auto"
-          >
-            <table className="w-full border-collapse text-left text-sm">
-              <thead className="sticky top-0 z-10 border-b border-zinc-200 bg-zinc-50 text-xs font-semibold uppercase tracking-wider text-zinc-500">
-                <tr>
-                  <th className="px-4 py-3">Brand</th>
-                  <th className="px-4 py-3">Slug</th>
-                  <th className="px-4 py-3">Products</th>
-                  <th className="px-4 py-3 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-zinc-100">
-                {brands.length === 0 ? (
-                  <tr>
-                    <td colSpan={4} className="px-4 py-8 text-center text-zinc-500">
-                      No brands found.
-                    </td>
-                  </tr>
-                ) : (
-                  brands.map((brand) => (
-                    <tr key={brand.id} className="hover:bg-zinc-50/70">
-                      <td className="px-4 py-3 font-medium text-zinc-900">
-                        <div className="flex items-center gap-2.5">
-                          {brand.logoUrl ? (
-                            <img
-                              src={brand.logoUrl}
-                              alt={`${brand.name} logo`}
-                              className="h-7 w-7 rounded border border-zinc-200 object-contain bg-white"
-                            />
-                          ) : (
-                            <div className="flex h-7 w-7 items-center justify-center rounded border border-zinc-200 bg-zinc-100 text-xs font-semibold text-zinc-500">
-                              {brand.name.slice(0, 1).toUpperCase()}
-                            </div>
-                          )}
-                          <span>{brand.name}</span>
-                        </div>
-                      </td>
-                      <td className="px-4 py-3 font-mono text-xs text-zinc-600">
-                        {brand.slug}
-                      </td>
-                      <td className="px-4 py-3 text-zinc-700">{brand._count.products}</td>
-                      <td className="px-4 py-3 text-right">
-                        <div className="flex justify-end gap-2">
-                          <button
-                            type="button"
-                            onClick={() => startEdit(brand)}
-                            className="rounded border border-zinc-200 px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-100"
-                          >
-                            Edit
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setDeleteTarget(brand)}
-                            className="rounded border border-red-200 px-2.5 py-1 text-xs font-medium text-red-600 hover:bg-red-50"
-                          >
-                            Delete
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
-        </section>
-      </div>
+        </form>
+      </AdminModal>
 
       <ConfirmDialog
         open={Boolean(deleteTarget)}
