@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
+import { isCloudinaryUrl, optimizeCloudinaryUrl } from "@/lib/store-utils";
 
 interface ProductVisualProps {
   src: string | null | undefined;
@@ -137,17 +139,32 @@ export function ProductVisual({
   const showImage = Boolean(src) && failedSrc !== src;
 
   if (showImage && src) {
+    const optimizedSrc = optimizeCloudinaryUrl(src);
+    const useNextImage = isCloudinaryUrl(optimizedSrc);
+
     return (
       <div className={`relative overflow-hidden bg-white ${className}`}>
-        <img
-          src={src}
-          alt={alt}
-          loading={priority ? undefined : "lazy"}
-          fetchPriority={priority ? "high" : undefined}
-          decoding="async"
-          onError={() => setFailedSrc(src)}
-          className={imgClassName}
-        />
+        {useNextImage ? (
+          <Image
+            src={optimizedSrc}
+            alt={alt}
+            fill
+            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+            priority={priority}
+            onError={() => setFailedSrc(src)}
+            className={imgClassName}
+          />
+        ) : (
+          <img
+            src={optimizedSrc}
+            alt={alt}
+            loading={priority ? undefined : "lazy"}
+            fetchPriority={priority ? "high" : undefined}
+            decoding="async"
+            onError={() => setFailedSrc(src)}
+            className={imgClassName}
+          />
+        )}
       </div>
     );
   }

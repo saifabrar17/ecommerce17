@@ -76,9 +76,11 @@ export function TrackOrderClient({
   }
 
   useEffect(() => {
-    if (initialOrderNumber && initialPhone) {
+    if (!initialOrderNumber || !initialPhone) return;
+    const timer = setTimeout(() => {
       void lookup(initialOrderNumber, initialPhone);
-    }
+    }, 0);
+    return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

@@ -93,3 +93,34 @@ export function safeExternalHref(url: string | null | undefined): string {
   }
   return "/products";
 }
+
+/**
+ * Injects Cloudinary automatic format/quality optimization (f_auto,q_auto)
+ * into res.cloudinary.com image URLs without double-transforming existing transforms.
+ */
+export function optimizeCloudinaryUrl(url: string): string {
+  try {
+    const parsed = new URL(url);
+    if (parsed.hostname !== "res.cloudinary.com") return url;
+    if (!parsed.pathname.includes("/image/upload/")) return url;
+    if (parsed.pathname.includes("/f_auto") || parsed.pathname.includes("/q_auto")) {
+      return url;
+    }
+    parsed.pathname = parsed.pathname.replace(
+      "/image/upload/",
+      "/image/upload/f_auto,q_auto/"
+    );
+    return parsed.toString();
+  } catch {
+    return url;
+  }
+}
+
+export function isCloudinaryUrl(url: string | null | undefined): boolean {
+  if (!url) return false;
+  try {
+    return new URL(url).hostname === "res.cloudinary.com";
+  } catch {
+    return false;
+  }
+}

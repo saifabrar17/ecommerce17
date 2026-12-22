@@ -268,6 +268,7 @@ model Product {
   stockAlerts StockAlert[]
 
   @@index([categoryId, fulfillmentMode, isPublished])
+  @@index([isPublished, fulfillmentMode, isFeatured, createdAt])
   @@index([brandId])
 }
 
@@ -414,6 +415,8 @@ model Order {
 
   @@index([customerPhone])
   @@index([status, createdAt])
+  @@index([status, updatedAt])
+  @@index([userId, status])
 }
 
 model OrderItem {

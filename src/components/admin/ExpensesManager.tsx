@@ -47,7 +47,10 @@ export function ExpensesManager() {
   }, [showToast]);
 
   useEffect(() => {
-    void fetchExpenses();
+    const timer = setTimeout(() => {
+      void fetchExpenses();
+    }, 0);
+    return () => clearTimeout(timer);
   }, [fetchExpenses]);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {

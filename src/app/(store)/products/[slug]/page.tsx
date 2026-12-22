@@ -12,6 +12,12 @@ import {
   QuestionFormClient,
   ReviewFormClient,
 } from "@/components/store/ProductCommunityClient";
+import {
+  formatBdtPrice,
+  getEffectivePrice,
+  getFulfillmentLabel,
+  optimizeCloudinaryUrl,
+} from "@/lib/store-utils";
 import type { PublicSpecRow } from "@/lib/store-types";
 
 export async function generateMetadata(
@@ -26,11 +32,44 @@ export async function generateMetadata(
     };
   }
 
+  const effectivePrice = getEffectivePrice(
+    product.regularPrice,
+    product.salePrice
+  );
+  const priceLabel = formatBdtPrice(effectivePrice);
+  const statusLabel = getFulfillmentLabel(product.fulfillmentMode);
+  const title = `${product.name} (${priceLabel})`;
+  const descriptionParts = [
+    `${product.brand.name} · ${statusLabel}`,
+    product.preBookEtaText && product.fulfillmentMode === "PRE_BOOK"
+      ? `ETA: ${product.preBookEtaText}`
+      : null,
+    product.keyFeatures.slice(0, 2).join(" · ") ||
+      product.description.slice(0, 140),
+  ].filter(Boolean);
+  const description = descriptionParts.join(" — ");
+
+  const primaryImage = product.media.find((m) => m.type === "IMAGE")?.url;
+  const ogImages = primaryImage
+    ? [{ url: optimizeCloudinaryUrl(primaryImage), alt: product.name }]
+    : undefined;
+
   return {
-    title: `${product.name} — ${product.brand.name}`,
-    description:
-      product.keyFeatures.slice(0, 3).join(" · ") ||
-      product.description.slice(0, 160),
+    title,
+    description,
+    openGraph: {
+      type: "website",
+      siteName: "Buynify",
+      title: `${title} | Buynify`,
+      description,
+      images: ogImages,
+    },
+    twitter: {
+      card: ogImages ? "summary_large_image" : "summary",
+      title: `${title} | Buynify`,
+      description,
+      images: ogImages?.map((img) => img.url),
+    },
   };
 }
 

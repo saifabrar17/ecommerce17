@@ -81,7 +81,10 @@ export function WarrantyManager() {
   );
 
   useEffect(() => {
-    void fetchData();
+    const timer = setTimeout(() => {
+      void fetchData();
+    }, 0);
+    return () => clearTimeout(timer);
   }, [fetchData]);
 
   async function handleSearch(e: React.FormEvent<HTMLFormElement>) {

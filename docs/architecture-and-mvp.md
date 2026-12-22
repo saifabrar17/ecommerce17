@@ -84,6 +84,10 @@ buynify_dev/
 - **Returns, Warranty & P&L:** Return processing (restock vs. write-off), IMEI/Order warranty lookup & claims, Business Expenses, and full **Profit & Loss Dashboard**.
 - **Community:** Authenticated Q&A (Admin answers) + Verified-Purchase Reviews (`DELIVERED` order check) + Out-of-Stock `"Notify Me"`.
 
-### Milestone 5: Polish & Launch
-- SEO metadata & OpenGraph tags for WhatsApp/Messenger link previews.
-- Mobile-first UI/performance pass + `Dockerfile` & deployment checklist.
+### Milestone 5: Polish, Code Audit & Launch
+- **Full Codebase Optimization & Security Audit:**
+  - Verify `tsc --noEmit`, `npm run lint`, `npm run build`, and `prisma validate`.
+  - Audit Prisma queries (no N+1 loops, `Promise.all` for parallel fetches, strict `select` so admin-only costing fields never leak to public pages/APIs, `db.$transaction` for stock/IMEI/purchase/return mutations, `@@index` coverage).
+  - Audit security (server-side `ADMIN` role checks on every admin page/API/action, `zod` input validation, server-side price/total calculation on checkout, strict `DELIVERED` order check on reviews).
+- **SEO & Performance:** Dynamic metadata & OpenGraph tags for WhatsApp/Messenger link previews, `next/image` / Cloudinary optimization, mobile-first UI pass.
+- **Host Portability & Deploy:** `output: "standalone"` + `Dockerfile` + deployment checklist.

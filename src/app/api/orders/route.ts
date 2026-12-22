@@ -112,6 +112,18 @@ export async function POST(request: Request) {
           { status: 400 }
         );
       }
+      if (variant.productId !== reqItem.productId) {
+        return NextResponse.json(
+          { error: "Invalid product variant combination." },
+          { status: 400 }
+        );
+      }
+      if (reqItem.quantity > 50) {
+        return NextResponse.json(
+          { error: `Maximum quantity per item is 50 (${variant.product.name}).` },
+          { status: 400 }
+        );
+      }
       if (variant.product.fulfillmentMode === "OUT_OF_STOCK") {
         return NextResponse.json(
           { error: `${variant.product.name} is currently out of stock.` },

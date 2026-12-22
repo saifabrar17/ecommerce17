@@ -84,7 +84,10 @@ export function ReturnsManager() {
   }, [showToast]);
 
   useEffect(() => {
-    void fetchReturns();
+    const timer = setTimeout(() => {
+      void fetchReturns();
+    }, 0);
+    return () => clearTimeout(timer);
   }, [fetchReturns]);
 
   const activeOrder = deliveredOrders.find((o) => o.id === orderId) ?? null;

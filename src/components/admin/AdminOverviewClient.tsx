@@ -68,7 +68,10 @@ export function AdminOverviewClient() {
   );
 
   useEffect(() => {
-    void loadData("30d");
+    const timer = setTimeout(() => {
+      void loadData("30d");
+    }, 0);
+    return () => clearTimeout(timer);
   }, [loadData]);
 
   const cards = data

@@ -1,10 +1,30 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { getHomepageData } from "@/lib/store-queries";
 import { HeroBanner } from "@/components/store/HeroBanner";
 import { ProductCard } from "@/components/store/ProductCard";
 import { ProductVisual } from "@/components/store/ProductVisual";
 import type { PublicProductCard } from "@/lib/store-types";
+
+export const metadata: Metadata = {
+  title: "Buynify — China-to-Bangladesh Tech & Pre-Book Store",
+  description:
+    "Shop in-stock and pre-book smartphones, speakers, TWS earbuds, smart watches, and Anker/Ugreen charging combos in Bangladesh with warranty tracking.",
+  openGraph: {
+    type: "website",
+    siteName: "Buynify",
+    title: "Buynify — China-to-Bangladesh Tech & Pre-Book Store",
+    description:
+      "In-stock & direct-from-China pre-book tech in Bangladesh with transparent ETAs, IMEI warranty tracking, and nationwide delivery.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Buynify — China-to-Bangladesh Tech & Pre-Book Store",
+    description:
+      "In-stock & direct-from-China pre-book tech in Bangladesh with transparent ETAs and warranty tracking.",
+  },
+};
 
 function ProductStrip({
   id,

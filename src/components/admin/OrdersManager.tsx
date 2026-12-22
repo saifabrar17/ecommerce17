@@ -166,7 +166,10 @@ export function OrdersManager() {
   }, [tab, source, search, showToast]);
 
   useEffect(() => {
-    void fetchOrders();
+    const timer = setTimeout(() => {
+      void fetchOrders();
+    }, 0);
+    return () => clearTimeout(timer);
   }, [fetchOrders]);
 
   const openOrderDetail = useCallback(

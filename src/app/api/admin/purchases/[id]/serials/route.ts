@@ -77,20 +77,15 @@ export async function POST(
     }
 
     const createdUnits = await db.$transaction(async (tx) => {
-      const units = [];
-      for (const serial of uniqueSerials) {
-        const unit = await tx.inventoryUnit.create({
-          data: {
-            variantId: item.variant.id,
-            purchaseItemId: item.id,
-            imeiOrSerial: serial,
-            status: "IN_STOCK",
-          },
-          select: { id: true, imeiOrSerial: true, status: true },
-        });
-        units.push(unit);
-      }
-      return units;
+      return tx.inventoryUnit.createManyAndReturn({
+        data: uniqueSerials.map((serial) => ({
+          variantId: item.variant.id,
+          purchaseItemId: item.id,
+          imeiOrSerial: serial,
+          status: "IN_STOCK",
+        })),
+        select: { id: true, imeiOrSerial: true, status: true },
+      });
     });
 
     return NextResponse.json({ units: createdUnits }, { status: 201 });

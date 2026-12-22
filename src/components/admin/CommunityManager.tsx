@@ -68,7 +68,10 @@ export function CommunityManager() {
   }, [showToast]);
 
   useEffect(() => {
-    void fetchAll();
+    const timer = setTimeout(() => {
+      void fetchAll();
+    }, 0);
+    return () => clearTimeout(timer);
   }, [fetchAll]);
 
   async function handlePublishAnswer(id: string) {

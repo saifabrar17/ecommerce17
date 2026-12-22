@@ -12,11 +12,57 @@ import {
 } from "@/components/store/CatalogFilters";
 import { ProductCard } from "@/components/store/ProductCard";
 
-export const metadata: Metadata = {
-  title: "Catalog",
-  description:
-    "Browse authentic smartphones, audio gear, smart watches, and charging combos — filter by stock status, brand, category, and price in BDT.",
-};
+export async function generateMetadata(
+  props: PageProps<"/products">
+): Promise<Metadata> {
+  const sp = await props.searchParams;
+  const q = getFirst(sp.q).trim();
+  const category = getFirst(sp.category).trim();
+  const brand = getFirst(sp.brand).trim();
+  const availability = getFirst(sp.availability).trim().toUpperCase();
+  const deals = getFirst(sp.deals) === "true" || getFirst(sp.deals) === "1";
+
+  const [categories, brands] = await Promise.all([
+    getActiveCategories(),
+    getAllBrands(),
+  ]);
+
+  const activeCategory = categories.find((c) => c.slug === category);
+  const activeBrand = brands.find((b) => b.slug === brand);
+
+  const title = activeCategory
+    ? `${activeCategory.name} in Bangladesh`
+    : activeBrand
+      ? `${activeBrand.name} Products`
+      : availability === "IN_STOCK"
+        ? "In-Stock & Ready to Ship"
+        : availability === "PRE_BOOK"
+          ? "Open for Pre-Book"
+          : deals
+            ? "Ongoing Offers & Discounted Tech"
+            : q
+              ? `Search: "${q}"`
+              : "Catalog";
+
+  const description =
+    "Browse authentic smartphones, audio gear, smart watches, and charging combos — filter by stock status, brand, category, and price in BDT.";
+
+  return {
+    title,
+    description,
+    openGraph: {
+      type: "website",
+      siteName: "Buynify",
+      title: `${title} | Buynify`,
+      description,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${title} | Buynify`,
+      description,
+    },
+  };
+}
 
 function getFirst(val: string | string[] | undefined): string {
   if (Array.isArray(val)) return val[0] ?? "";

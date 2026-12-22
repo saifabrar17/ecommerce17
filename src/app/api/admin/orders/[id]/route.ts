@@ -73,30 +73,6 @@ export async function GET(
       return NextResponse.json({ error: "Order not found." }, { status: 404 });
     }
 
-    // Customer Phone History (excluding current order)
-    const phoneOrders = await db.order.findMany({
-      where: {
-        customerPhone: order.customerPhone,
-        id: { not: order.id },
-      },
-      select: {
-        id: true,
-        orderNumber: true,
-        status: true,
-        grandTotal: true,
-        createdAt: true,
-      },
-      orderBy: { createdAt: "desc" },
-    });
-
-    const phoneHistory = {
-      totalPrevious: phoneOrders.length,
-      deliveredCount: phoneOrders.filter((o) => o.status === "DELIVERED").length,
-      cancelledCount: phoneOrders.filter((o) => o.status === "CANCELLED").length,
-      returnedCount: phoneOrders.filter((o) => o.status === "RETURNED").length,
-      recentOrders: phoneOrders.slice(0, 5),
-    };
-
     // Fetch available IN_STOCK InventoryUnits for serialized items
     const serialVariantIds = Array.from(
       new Set(
@@ -106,9 +82,23 @@ export async function GET(
       )
     );
 
-    const availableUnits =
+    const [phoneOrders, availableUnits] = await Promise.all([
+      db.order.findMany({
+        where: {
+          customerPhone: order.customerPhone,
+          id: { not: order.id },
+        },
+        select: {
+          id: true,
+          orderNumber: true,
+          status: true,
+          grandTotal: true,
+          createdAt: true,
+        },
+        orderBy: { createdAt: "desc" },
+      }),
       serialVariantIds.length > 0
-        ? await db.inventoryUnit.findMany({
+        ? db.inventoryUnit.findMany({
             where: {
               variantId: { in: serialVariantIds },
               status: "IN_STOCK",
@@ -121,7 +111,16 @@ export async function GET(
             },
             orderBy: { createdAt: "asc" },
           })
-        : [];
+        : Promise.resolve([]),
+    ]);
+
+    const phoneHistory = {
+      totalPrevious: phoneOrders.length,
+      deliveredCount: phoneOrders.filter((o) => o.status === "DELIVERED").length,
+      cancelledCount: phoneOrders.filter((o) => o.status === "CANCELLED").length,
+      returnedCount: phoneOrders.filter((o) => o.status === "RETURNED").length,
+      recentOrders: phoneOrders.slice(0, 5),
+    };
 
     return NextResponse.json({ order, phoneHistory, availableUnits });
   } catch (error) {
