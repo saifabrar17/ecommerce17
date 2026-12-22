@@ -175,8 +175,8 @@ export function ReturnsManager() {
           Process New Return
         </h2>
 
-        <div className="grid gap-3 sm:grid-cols-3">
-          <label className="block space-y-1 text-xs">
+        <div className="grid min-w-0 gap-3 sm:grid-cols-3">
+          <label className="block min-w-0 space-y-1 text-xs">
             <span className="font-semibold text-zinc-700">Delivered Order *</span>
             <select
               required
@@ -188,7 +188,7 @@ export function ReturnsManager() {
                 setSelectedItemId(ord?.items[0]?.id ?? "");
                 setRefundAmountBdt(ord?.items[0]?.unitPriceBdt ?? 0);
               }}
-              className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs"
+              className="w-full min-w-0 truncate rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs"
             >
               <option value="">Select order...</option>
               {deliveredOrders.map((o) => (
@@ -199,7 +199,7 @@ export function ReturnsManager() {
             </select>
           </label>
 
-          <label className="block space-y-1 text-xs">
+          <label className="block min-w-0 space-y-1 text-xs">
             <span className="font-semibold text-zinc-700">Order Item *</span>
             <select
               required
@@ -210,7 +210,7 @@ export function ReturnsManager() {
                 const it = activeOrder?.items.find((i) => i.id === e.target.value);
                 if (it) setRefundAmountBdt(it.unitPriceBdt * quantity);
               }}
-              className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs disabled:opacity-50"
+              className="w-full min-w-0 truncate rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs disabled:opacity-50"
             >
               <option value="">Select item...</option>
               {activeOrder?.items.map((it) => (

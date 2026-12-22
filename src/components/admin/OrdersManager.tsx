@@ -354,7 +354,7 @@ export function OrdersManager() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search order #, phone, name..."
-            className="w-60 rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs outline-none focus:border-zinc-900"
+            className="w-full min-w-0 rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs outline-none focus:border-zinc-900 sm:w-60"
           />
           <select
             value={source}

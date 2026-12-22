@@ -231,8 +231,8 @@ export function AdminOverviewClient() {
 
       {/* P&L Flow & Channel Split */}
       {data && (
-        <div className="grid gap-5 lg:grid-cols-12">
-          <section className="space-y-4 rounded-2xl border border-zinc-200 bg-white p-5 lg:col-span-7">
+        <div className="grid min-w-0 gap-5 lg:grid-cols-12">
+          <section className="min-w-0 space-y-4 rounded-2xl border border-zinc-200 bg-white p-5 lg:col-span-7">
             <div className="flex items-center justify-between">
               <h2 className="text-base font-semibold text-zinc-900">
                 Profit &amp; Loss (P&amp;L) Breakdown
@@ -302,7 +302,7 @@ export function AdminOverviewClient() {
             </div>
           </section>
 
-          <section className="space-y-4 rounded-2xl border border-zinc-200 bg-white p-5 lg:col-span-5">
+          <section className="min-w-0 space-y-4 rounded-2xl border border-zinc-200 bg-white p-5 lg:col-span-5">
             <h2 className="text-base font-semibold text-zinc-900">
               Channel Split (Delivered)
             </h2>

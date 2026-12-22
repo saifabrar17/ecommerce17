@@ -54,8 +54,8 @@ async function AccountOrdersContent() {
           <h1 className="text-2xl font-bold tracking-tight text-zinc-900 sm:text-3xl">
             My Orders
           </h1>
-          <p className="mt-1 text-sm text-zinc-600">
-            Signed in as <strong className="text-zinc-900">{session.user.email}</strong>
+          <p className="mt-1 break-words text-sm text-zinc-600">
+            Signed in as <strong className="break-all text-zinc-900">{session.user.email}</strong>
           </p>
         </div>
         <Link
@@ -116,9 +116,9 @@ async function AccountOrdersContent() {
                 {order.items.map((item) => (
                   <div
                     key={item.id}
-                    className="flex flex-wrap items-center justify-between gap-2 text-sm"
+                    className="flex min-w-0 flex-wrap items-center justify-between gap-2 text-sm"
                   >
-                    <div className="min-w-0">
+                    <div className="min-w-0 flex-1 break-words">
                       <Link
                         href={`/products/${item.product.slug}`}
                         className="font-medium text-zinc-900 hover:underline"

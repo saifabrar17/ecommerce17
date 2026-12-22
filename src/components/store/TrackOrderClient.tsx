@@ -107,7 +107,7 @@ export function TrackOrderClient({
 
       <form
         onSubmit={handleSubmit}
-        className="grid gap-3 rounded-2xl border border-zinc-200 bg-white p-5 sm:grid-cols-12"
+        className="grid min-w-0 gap-3 rounded-2xl border border-zinc-200 bg-white p-4 sm:grid-cols-12 sm:p-5"
       >
         <input
           type="text"
@@ -115,7 +115,7 @@ export function TrackOrderClient({
           value={orderNumber}
           onChange={(e) => setOrderNumber(e.target.value)}
           placeholder="Order Number (e.g., BNF-2612-0042)"
-          className="rounded-xl border border-zinc-300 px-3.5 py-2.5 font-mono text-sm uppercase outline-none focus:border-zinc-900 sm:col-span-5"
+          className="w-full min-w-0 rounded-xl border border-zinc-300 px-3.5 py-2.5 font-mono text-sm uppercase outline-none focus:border-zinc-900 sm:col-span-5"
         />
         <input
           type="tel"
@@ -123,12 +123,12 @@ export function TrackOrderClient({
           value={phone}
           onChange={(e) => setPhone(e.target.value)}
           placeholder="Phone (01XXXXXXXXX)"
-          className="rounded-xl border border-zinc-300 px-3.5 py-2.5 font-mono text-sm outline-none focus:border-zinc-900 sm:col-span-4"
+          className="w-full min-w-0 rounded-xl border border-zinc-300 px-3.5 py-2.5 font-mono text-sm outline-none focus:border-zinc-900 sm:col-span-4"
         />
         <button
           type="submit"
           disabled={loading}
-          className="rounded-xl bg-zinc-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-zinc-800 disabled:opacity-60 sm:col-span-3"
+          className="w-full rounded-xl bg-zinc-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-zinc-800 disabled:opacity-60 sm:col-span-3"
         >
           {loading ? "Checking..." : "Track Order"}
         </button>
@@ -211,14 +211,14 @@ export function TrackOrderClient({
                 key={item.id}
                 className="flex items-center justify-between gap-3 rounded-xl border border-zinc-100 bg-zinc-50 px-4 py-3 text-sm"
               >
-                <div className="min-w-0">
+                <div className="min-w-0 flex-1">
                   <Link
                     href={`/products/${item.product.slug}`}
-                    className="font-semibold text-zinc-900 hover:underline"
+                    className="break-words font-semibold text-zinc-900 hover:underline"
                   >
                     {item.productTitle}
                   </Link>
-                  <p className="text-xs text-zinc-600">
+                  <p className="break-words text-xs text-zinc-600">
                     {item.variantLabel} &middot; Qty {item.quantity} &middot;{" "}
                     <span
                       className={
@@ -240,12 +240,12 @@ export function TrackOrderClient({
             ))}
           </div>
 
-          <div className="grid gap-4 border-t border-zinc-100 pt-4 text-sm sm:grid-cols-2">
-            <div>
+          <div className="grid min-w-0 gap-4 border-t border-zinc-100 pt-4 text-sm sm:grid-cols-2">
+            <div className="min-w-0">
               <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
                 Delivery Address
               </p>
-              <p className="mt-1 text-zinc-800">{order.address}</p>
+              <p className="mt-1 break-words text-zinc-800">{order.address}</p>
               <p className="text-xs text-zinc-500">
                 {order.district}, {order.division}
               </p>

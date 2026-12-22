@@ -122,7 +122,7 @@ export function ExpensesManager() {
 
       <form
         onSubmit={handleSubmit}
-        className="grid gap-3 rounded-xl border border-zinc-200 bg-white p-5 sm:grid-cols-12"
+        className="grid min-w-0 gap-3 rounded-xl border border-zinc-200 bg-white p-4 sm:grid-cols-12 sm:p-5"
       >
         <input
           type="text"
@@ -130,12 +130,12 @@ export function ExpensesManager() {
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           placeholder="Expense title (e.g., Facebook Boost Dec)"
-          className="rounded-lg border border-zinc-300 px-3 py-2 text-xs sm:col-span-4"
+          className="w-full min-w-0 rounded-lg border border-zinc-300 px-3 py-2 text-xs sm:col-span-4"
         />
         <select
           value={category}
           onChange={(e) => setCategory(e.target.value as ExpenseCategory)}
-          className="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs sm:col-span-3"
+          className="w-full min-w-0 rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs sm:col-span-3"
         >
           {(Object.keys(EXPENSE_CATEGORY_LABELS) as ExpenseCategory[]).map(
             (cat) => (
@@ -152,21 +152,21 @@ export function ExpensesManager() {
           value={amountBdt}
           onChange={(e) => setAmountBdt(e.target.value)}
           placeholder="Amount BDT"
-          className="rounded-lg border border-zinc-300 px-3 py-2 font-mono text-xs sm:col-span-2"
+          className="w-full min-w-0 rounded-lg border border-zinc-300 px-3 py-2 font-mono text-xs sm:col-span-2"
         />
         <input
           type="date"
           required
           value={expenseDate}
           onChange={(e) => setExpenseDate(e.target.value)}
-          className="rounded-lg border border-zinc-300 px-3 py-2 text-xs sm:col-span-3"
+          className="w-full min-w-0 rounded-lg border border-zinc-300 px-3 py-2 text-xs sm:col-span-3"
         />
         <input
           type="text"
           value={note}
           onChange={(e) => setNote(e.target.value)}
           placeholder="Optional note..."
-          className="rounded-lg border border-zinc-300 px-3 py-2 text-xs sm:col-span-9"
+          className="w-full min-w-0 rounded-lg border border-zinc-300 px-3 py-2 text-xs sm:col-span-9"
         />
         <button
           type="submit"

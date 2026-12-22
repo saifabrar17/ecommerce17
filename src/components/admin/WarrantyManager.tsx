@@ -169,7 +169,7 @@ export function WarrantyManager() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search IMEI/Serial, Order # (BNF-...), or Phone (01...)..."
-          className="min-w-[16rem] flex-1 rounded-lg border border-zinc-300 px-3.5 py-2 text-sm outline-none focus:border-zinc-900"
+          className="w-full min-w-0 flex-1 rounded-lg border border-zinc-300 px-3.5 py-2 text-sm outline-none focus:border-zinc-900 sm:min-w-[16rem]"
         />
         <button
           type="submit"

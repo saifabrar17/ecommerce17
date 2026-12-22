@@ -16,11 +16,11 @@ function CartLine({
   onRemove: (variantId: string) => void;
 }) {
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border border-zinc-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
-      <div className="flex min-w-0 items-center gap-3.5">
+    <div className="flex min-w-0 flex-col gap-3 overflow-hidden rounded-2xl border border-zinc-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex min-w-0 flex-1 items-start gap-3 sm:items-center sm:gap-3.5">
         <Link
           href={`/products/${item.slug}`}
-          className="h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-zinc-100 bg-zinc-50"
+          className="h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-zinc-100 bg-zinc-50 sm:h-20 sm:w-20"
         >
           <ProductVisual
             src={item.imageUrl}
@@ -33,8 +33,8 @@ function CartLine({
           />
         </Link>
 
-        <div className="min-w-0 space-y-1">
-          <div className="flex flex-wrap items-center gap-2">
+        <div className="min-w-0 flex-1 space-y-1">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
             <span className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
               {item.brandName}
             </span>
@@ -50,12 +50,12 @@ function CartLine({
           </div>
           <Link
             href={`/products/${item.slug}`}
-            className="block truncate text-sm font-semibold text-zinc-900 hover:underline"
+            className="block break-words text-sm font-semibold text-zinc-900 hover:underline sm:truncate"
           >
             {item.name}
           </Link>
-          <p className="text-xs text-zinc-600">
-            {item.variantLabel} &middot; <span className="font-mono">{item.sku}</span>
+          <p className="break-words text-xs text-zinc-600">
+            {item.variantLabel} &middot; <span className="font-mono break-all">{item.sku}</span>
           </p>
           {item.itemFulfillmentMode === "PRE_BOOK" && item.preBookEtaText && (
             <p className="text-[11px] font-medium text-amber-700">
@@ -65,7 +65,7 @@ function CartLine({
         </div>
       </div>
 
-      <div className="flex items-center justify-between gap-4 border-t border-zinc-100 pt-3 sm:justify-end sm:border-t-0 sm:pt-0">
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-zinc-100 pt-3 sm:flex-nowrap sm:justify-end sm:gap-4 sm:border-t-0 sm:pt-0">
         <div className="inline-flex items-center rounded-lg border border-zinc-300 bg-white">
           <button
             type="button"
@@ -162,8 +162,8 @@ export function CartClient() {
   const isMixed = inStockItems.length > 0 && preBookItems.length > 0;
 
   return (
-    <div className="grid gap-8 lg:grid-cols-12">
-      <div className="space-y-6 lg:col-span-8">
+    <div className="grid min-w-0 gap-8 lg:grid-cols-12">
+      <div className="min-w-0 space-y-6 lg:col-span-8">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h1 className="text-2xl font-bold tracking-tight text-zinc-900 sm:text-3xl">
@@ -231,7 +231,7 @@ export function CartClient() {
         )}
       </div>
 
-      <aside className="lg:col-span-4">
+      <aside className="min-w-0 lg:col-span-4">
         <div className="sticky top-28 space-y-4 rounded-2xl border border-zinc-200 bg-white p-5 shadow-xs">
           <h2 className="text-base font-semibold text-zinc-900">Order Summary</h2>
 

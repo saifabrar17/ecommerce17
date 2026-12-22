@@ -200,8 +200,8 @@ export function CheckoutClient({
   const isMixed = inStockItems.length > 0 && preBookItems.length > 0;
 
   return (
-    <div className="grid gap-8 lg:grid-cols-12">
-      <div className="space-y-5 lg:col-span-7">
+    <div className="grid min-w-0 gap-8 lg:grid-cols-12">
+      <div className="min-w-0 space-y-5 lg:col-span-7">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-zinc-900 sm:text-3xl">
             Checkout
@@ -327,7 +327,7 @@ export function CheckoutClient({
         </form>
       </div>
 
-      <aside className="space-y-4 lg:col-span-5">
+      <aside className="min-w-0 space-y-4 lg:col-span-5">
         <div className="sticky top-28 space-y-4 rounded-2xl border border-zinc-200 bg-white p-5">
           <div className="flex items-center justify-between">
             <h2 className="text-base font-semibold text-zinc-900">
@@ -354,7 +354,7 @@ export function CheckoutClient({
                 key={item.variantId}
                 className="flex items-start justify-between gap-3 border-b border-zinc-100 pb-3 last:border-b-0 last:pb-0"
               >
-                <div className="min-w-0">
+                <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5">
                     <span
                       className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
@@ -371,10 +371,10 @@ export function CheckoutClient({
                       x{item.quantity}
                     </span>
                   </div>
-                  <p className="mt-1 truncate text-sm font-medium text-zinc-900">
+                  <p className="mt-1 break-words text-sm font-medium text-zinc-900 sm:truncate">
                     {item.name}
                   </p>
-                  <p className="text-xs text-zinc-500">{item.variantLabel}</p>
+                  <p className="break-words text-xs text-zinc-500">{item.variantLabel}</p>
                 </div>
                 <span className="shrink-0 font-mono text-sm font-semibold text-zinc-900 tabular-nums">
                   {formatBdtPrice(item.unitPriceBdt * item.quantity)}
