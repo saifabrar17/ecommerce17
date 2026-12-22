@@ -482,13 +482,22 @@ export function OrdersManager() {
                     </span>
                   </td>
                   <td className="px-4 py-3 text-right">
-                    <button
-                      type="button"
-                      onClick={() => openOrderDetail(order.id)}
-                      className="rounded-lg border border-zinc-300 bg-white px-2.5 py-1 text-xs font-semibold text-zinc-800 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
-                    >
-                      Manage
-                    </button>
+                    <div className="inline-flex items-center justify-end gap-1.5">
+                      <a
+                        href={`/api/orders/${encodeURIComponent(order.orderNumber)}/invoice`}
+                        className="rounded-lg border border-zinc-300 bg-white px-2.5 py-1 text-xs font-semibold text-zinc-800 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                        title="Download PDF Invoice"
+                      >
+                        Invoice
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() => openOrderDetail(order.id)}
+                        className="rounded-lg border border-zinc-300 bg-white px-2.5 py-1 text-xs font-semibold text-zinc-800 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                      >
+                        Manage
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))
@@ -519,13 +528,33 @@ export function OrdersManager() {
                   </p>
                 )}
               </div>
-              <button
-                type="button"
-                onClick={() => setActiveOrderId(null)}
-                className="rounded-lg border border-zinc-200 px-3 py-1 text-xs font-semibold text-zinc-700 hover:bg-zinc-100 dark:border-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-800"
-              >
-                Close &times;
-              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                {detail && (
+                  <>
+                    <a
+                      href={`/api/orders/${encodeURIComponent(detail.order.orderNumber)}/invoice?inline=1`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="rounded-lg border border-zinc-300 bg-white px-3 py-1 text-xs font-semibold text-zinc-800 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                    >
+                      Print / Preview
+                    </a>
+                    <a
+                      href={`/api/orders/${encodeURIComponent(detail.order.orderNumber)}/invoice`}
+                      className="rounded-lg bg-zinc-900 px-3 py-1 text-xs font-semibold text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
+                    >
+                      Download Invoice
+                    </a>
+                  </>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setActiveOrderId(null)}
+                  className="rounded-lg border border-zinc-200 px-3 py-1 text-xs font-semibold text-zinc-700 hover:bg-zinc-100 dark:border-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                >
+                  Close &times;
+                </button>
+              </div>
             </div>
 
             {detailLoading || !detail ? (

@@ -152,7 +152,15 @@ async function OrderDetailContent({
         >
           &larr; Back to My Orders
         </Link>
-        <ReorderButton items={reorderItems} label="Reorder All Items" />
+        <div className="flex flex-wrap items-center gap-2">
+          <a
+            href={`/api/orders/${encodeURIComponent(order.orderNumber)}/invoice`}
+            className="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-800 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+          >
+            Download Invoice
+          </a>
+          <ReorderButton items={reorderItems} label="Reorder All Items" />
+        </div>
       </div>
 
       <section className="space-y-6 rounded-2xl border border-zinc-200 bg-white p-5 sm:p-6 dark:border-zinc-800 dark:bg-zinc-900">

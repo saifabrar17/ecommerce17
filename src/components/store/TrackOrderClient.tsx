@@ -171,6 +171,12 @@ export function TrackOrderClient({
               <span className="rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-xs font-medium text-zinc-700 dark:border-zinc-800 dark:bg-zinc-800/60 dark:text-zinc-300">
                 {PAYMENT_STATUS_LABELS[order.paymentStatus]}
               </span>
+              <a
+                href={`/api/orders/${encodeURIComponent(order.orderNumber)}/invoice?phone=${encodeURIComponent(order.customerPhone)}`}
+                className="rounded-full bg-zinc-900 px-3 py-1 text-xs font-semibold text-white transition hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
+              >
+                Download Invoice (PDF)
+              </a>
             </div>
           </div>
 
