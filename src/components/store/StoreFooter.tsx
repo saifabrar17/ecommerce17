@@ -94,6 +94,21 @@ export function StoreFooter() {
                   Compare Products
                 </Link>
               </li>
+              <li>
+                <Link href="/cart" className="transition hover:text-zinc-900">
+                  Shopping Cart
+                </Link>
+              </li>
+              <li>
+                <Link href="/track" className="transition hover:text-zinc-900">
+                  Track Order
+                </Link>
+              </li>
+              <li>
+                <Link href="/account" className="transition hover:text-zinc-900">
+                  My Orders
+                </Link>
+              </li>
             </ul>
           </div>
 

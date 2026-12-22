@@ -1,10 +1,5 @@
-import { ComingSoonPage } from "@/components/admin/ComingSoonPage";
+import { ReturnsManager } from "@/components/admin/ReturnsManager";
 
-export default function AdminReturnsPlaceholderPage() {
-  return (
-    <ComingSoonPage
-      title="Product Returns"
-      description="Full and partial order returns, resellable restocking vs. defective write-offs, and refund tracking will be implemented in Milestone 4."
-    />
-  );
+export default function AdminReturnsPage() {
+  return <ReturnsManager />;
 }

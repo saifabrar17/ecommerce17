@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import type { PublicCategoryCard } from "@/lib/store-types";
 import { useCompare } from "@/components/store/CompareProvider";
+import { useCart } from "@/components/store/CartProvider";
 import { useIsHydrated } from "@/lib/use-is-hydrated";
 
 interface StoreHeaderClientProps {
@@ -19,6 +20,7 @@ export function StoreHeaderClient({
   const pathname = usePathname();
   const router = useRouter();
   const { items } = useCompare();
+  const { itemCount: cartCount } = useCart();
   const hydrated = useIsHydrated();
   const [query, setQuery] = useState("");
   const [menuOpenForPath, setMenuOpenForPath] = useState<string | null>(null);
@@ -129,6 +131,35 @@ export function StoreHeaderClient({
         {/* Actions */}
         <div className="flex items-center gap-2">
           <Link
+            href="/cart"
+            aria-current={pathname === "/cart" ? "page" : undefined}
+            className={`relative inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border px-2.5 py-2 text-xs font-medium transition sm:px-3 sm:text-sm ${
+              pathname === "/cart"
+                ? "border-zinc-900 bg-zinc-900 text-white"
+                : "border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-100 hover:text-zinc-900"
+            }`}
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} className="h-4 w-4" aria-hidden="true">
+              <path d="M6 6h15l-1.5 9h-12z" strokeLinejoin="round" />
+              <circle cx="9" cy="20" r="1.3" />
+              <circle cx="18" cy="20" r="1.3" />
+              <path d="M6 6 5 3H2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            <span className="hidden sm:inline">Cart</span>
+            {hydrated && cartCount > 0 && (
+              <span
+                className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1 font-mono text-[10px] font-bold leading-none ${
+                  pathname === "/cart"
+                    ? "bg-white text-zinc-900"
+                    : "bg-zinc-900 text-white"
+                }`}
+              >
+                {cartCount}
+              </span>
+            )}
+          </Link>
+
+          <Link
             href={compareHref}
             aria-current={pathname === "/compare" ? "page" : undefined}
             className={`relative inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border px-2.5 py-2 text-xs font-medium transition sm:px-3 sm:text-sm ${
@@ -212,6 +243,12 @@ export function StoreHeaderClient({
           >
             Pre-Book Deals
           </Link>
+          <Link
+            href="/track"
+            className="shrink-0 rounded-lg px-3 py-1.5 text-xs font-medium text-zinc-700 transition hover:bg-zinc-100 hover:text-zinc-900"
+          >
+            Track Order
+          </Link>
           <span className="mx-1 h-4 w-px shrink-0 bg-zinc-200" aria-hidden="true" />
           {categories.map((cat) => (
             <Link
@@ -257,6 +294,18 @@ export function StoreHeaderClient({
               className="rounded-lg px-3 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-100"
             >
               Ongoing Offers
+            </Link>
+            <Link
+              href="/track"
+              className="rounded-lg px-3 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-100"
+            >
+              Track Order
+            </Link>
+            <Link
+              href="/account"
+              className="rounded-lg px-3 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-100"
+            >
+              My Orders
             </Link>
           </div>
 

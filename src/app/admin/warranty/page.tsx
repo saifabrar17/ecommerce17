@@ -1,10 +1,5 @@
-import { ComingSoonPage } from "@/components/admin/ComingSoonPage";
+import { WarrantyManager } from "@/components/admin/WarrantyManager";
 
-export default function AdminWarrantyPlaceholderPage() {
-  return (
-    <ComingSoonPage
-      title="Warranty Tracking & Claims"
-      description="IMEI/serial warranty lookup, validity calculation, and claim resolution workflow will be implemented in Milestone 4."
-    />
-  );
+export default function AdminWarrantyPage() {
+  return <WarrantyManager />;
 }

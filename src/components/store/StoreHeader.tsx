@@ -28,6 +28,12 @@ async function AccountControls() {
           Admin
         </Link>
       )}
+      <Link
+        href="/account"
+        className="hidden items-center rounded-lg border border-zinc-200 bg-white px-2.5 py-2 text-xs font-medium text-zinc-700 transition hover:bg-zinc-100 hover:text-zinc-900 sm:inline-flex sm:px-3"
+      >
+        Orders
+      </Link>
       <span className="hidden max-w-[8rem] truncate text-xs font-medium text-zinc-600 xl:inline">
         {session.user.name || session.user.email}
       </span>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import type { PublicProductCard } from "@/lib/store-types";
 import {
@@ -11,6 +12,8 @@ import {
 import { ProductVisual } from "@/components/store/ProductVisual";
 import { SavingsBadge, StatusBadge } from "@/components/store/StatusBadge";
 import { useCompare } from "@/components/store/CompareProvider";
+import { useCart } from "@/components/store/CartProvider";
+import { useToast } from "@/components/admin/ToastProvider";
 import { useIsHydrated } from "@/lib/use-is-hydrated";
 
 interface ProductCardProps {
@@ -20,8 +23,30 @@ interface ProductCardProps {
 
 export function ProductCard({ product, priority = false }: ProductCardProps) {
   const { isInCompare, toggleItem } = useCompare();
+  const { addItem } = useCart();
+  const { showToast } = useToast();
   const isHydrated = useIsHydrated();
   const inCompare = isHydrated && isInCompare(product.id);
+  const [adding, setAdding] = useState(false);
+
+  async function handleQuickAdd() {
+    setAdding(true);
+    try {
+      const res = await fetch(
+        `/api/store/cart-item?productId=${encodeURIComponent(product.id)}`
+      );
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || "Unable to add item to cart.", "error");
+        return;
+      }
+      addItem(data.item, 1);
+    } catch {
+      showToast("Network error adding item to cart.", "error");
+    } finally {
+      setAdding(false);
+    }
+  }
 
   const effectivePrice = getEffectivePrice(
     product.regularPrice,
@@ -98,12 +123,31 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
           </div>
 
           <div className="mt-3 flex items-center gap-2 border-t border-zinc-100 pt-3">
-            <Link
-              href={`/products/${product.slug}`}
-              className="flex-1 rounded-lg bg-zinc-900 px-3 py-1.5 text-center text-xs font-semibold text-white transition hover:bg-zinc-800"
-            >
-              {product.fulfillmentMode === "OUT_OF_STOCK" ? "Notify Me" : "View Details"}
-            </Link>
+            {product.fulfillmentMode === "OUT_OF_STOCK" ? (
+              <Link
+                href={`/products/${product.slug}`}
+                className="flex-1 rounded-lg border border-zinc-900 bg-white px-3 py-1.5 text-center text-xs font-semibold text-zinc-900 transition hover:bg-zinc-100"
+              >
+                Notify Me
+              </Link>
+            ) : (
+              <button
+                type="button"
+                disabled={adding}
+                onClick={handleQuickAdd}
+                className={`flex-1 rounded-lg px-3 py-1.5 text-center text-xs font-semibold text-white transition disabled:opacity-60 ${
+                  product.fulfillmentMode === "PRE_BOOK"
+                    ? "bg-amber-600 hover:bg-amber-700"
+                    : "bg-zinc-900 hover:bg-zinc-800"
+                }`}
+              >
+                {adding
+                  ? "Adding..."
+                  : product.fulfillmentMode === "PRE_BOOK"
+                    ? "Pre-Book"
+                    : "Add to Cart"}
+              </button>
+            )}
 
             <button
               type="button"

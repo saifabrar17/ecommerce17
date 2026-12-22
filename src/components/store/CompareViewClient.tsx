@@ -16,6 +16,7 @@ import {
   getFulfillmentLabel,
 } from "@/lib/store-utils";
 import { useCompare } from "@/components/store/CompareProvider";
+import { useCart } from "@/components/store/CartProvider";
 import { useIsHydrated } from "@/lib/use-is-hydrated";
 import { ProductVisual } from "@/components/store/ProductVisual";
 import { SavingsBadge, StatusBadge } from "@/components/store/StatusBadge";
@@ -50,8 +51,29 @@ export function CompareViewClient({
 }: CompareViewClientProps) {
   const router = useRouter();
   const { items, removeItem, clearAll, replaceAll } = useCompare();
+  const { addItem: addToCart } = useCart();
   const hydrated = useIsHydrated();
   const { showToast } = useToast();
+  const [addingId, setAddingId] = useState<string | null>(null);
+
+  async function handleAddCompareItemToCart(productId: string) {
+    setAddingId(productId);
+    try {
+      const res = await fetch(
+        `/api/store/cart-item?productId=${encodeURIComponent(productId)}`
+      );
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || "Could not add item to cart.", "error");
+        return;
+      }
+      addToCart(data.item, 1);
+    } catch {
+      showToast("Network error adding item to cart.", "error");
+    } finally {
+      setAddingId(null);
+    }
+  }
 
   const [highlightDiffs, setHighlightDiffs] = useState(true);
   const [onlyDiffs, setOnlyDiffs] = useState(false);
@@ -570,16 +592,31 @@ export function CompareViewClient({
                         )}
                       </div>
 
-                      <Link
-                        href={`/products/${product.slug}`}
-                        className="block rounded-lg bg-zinc-900 px-3 py-1.5 text-center text-xs font-semibold text-white transition hover:bg-zinc-800"
-                      >
-                        {product.fulfillmentMode === "PRE_BOOK"
-                          ? "Pre-Book"
-                          : product.fulfillmentMode === "OUT_OF_STOCK"
-                            ? "Notify Me"
-                            : "View Product"}
-                      </Link>
+                      {product.fulfillmentMode === "OUT_OF_STOCK" ? (
+                        <Link
+                          href={`/products/${product.slug}`}
+                          className="block rounded-lg border border-zinc-900 bg-white px-3 py-1.5 text-center text-xs font-semibold text-zinc-900 transition hover:bg-zinc-100"
+                        >
+                          Notify Me
+                        </Link>
+                      ) : (
+                        <button
+                          type="button"
+                          disabled={addingId === product.id}
+                          onClick={() => handleAddCompareItemToCart(product.id)}
+                          className={`block w-full rounded-lg px-3 py-1.5 text-center text-xs font-semibold text-white transition disabled:opacity-60 ${
+                            product.fulfillmentMode === "PRE_BOOK"
+                              ? "bg-amber-600 hover:bg-amber-700"
+                              : "bg-zinc-900 hover:bg-zinc-800"
+                          }`}
+                        >
+                          {addingId === product.id
+                            ? "Adding..."
+                            : product.fulfillmentMode === "PRE_BOOK"
+                              ? "Pre-Book Now"
+                              : "Add to Cart"}
+                        </button>
+                      )}
                     </div>
                   </th>
                 );

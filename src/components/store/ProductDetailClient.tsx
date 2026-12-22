@@ -12,8 +12,9 @@ import {
 import { ProductVisual } from "@/components/store/ProductVisual";
 import { SavingsBadge, StatusBadge } from "@/components/store/StatusBadge";
 import { useCompare } from "@/components/store/CompareProvider";
+import { useCart } from "@/components/store/CartProvider";
 import { useIsHydrated } from "@/lib/use-is-hydrated";
-import { InfoStubDialog } from "@/components/store/InfoStubDialog";
+import { NotifyMeDialog } from "@/components/store/NotifyMeDialog";
 
 interface ProductDetailClientProps {
   product: PublicProductDetail;
@@ -21,6 +22,7 @@ interface ProductDetailClientProps {
 
 export function ProductDetailClient({ product }: ProductDetailClientProps) {
   const { isInCompare, toggleItem } = useCompare();
+  const { addItem: addToCart } = useCart();
   const isHydrated = useIsHydrated();
   const inCompare = isHydrated && isInCompare(product.id);
 
@@ -29,7 +31,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
   );
   const [activeMediaIndex, setActiveMediaIndex] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
-  const [stubOpen, setStubOpen] = useState(false);
+  const [notifyOpen, setNotifyOpen] = useState(false);
 
   const lightboxRef = useRef<HTMLDialogElement>(null);
   const lightboxTitleId = useId();
@@ -104,21 +106,43 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
         ? "Notify Me When Back"
         : "Add to Cart";
 
-  const stubDescription =
-    product.fulfillmentMode === "OUT_OF_STOCK"
-      ? "Automated restock alert capture ships in Milestone 4. In the meantime, message us on WhatsApp and we can confirm the next China batch ETA."
-      : product.fulfillmentMode === "PRE_BOOK"
-        ? "Online cart & pre-book checkout ship in Milestone 4. Reserve this item now by sharing the SKU with our team on WhatsApp."
-        : "Cart and guest checkout (Cash on Delivery / manual confirmation) ship in Milestone 4. You can also place an instant order via WhatsApp.";
-
-  const whatsappMessage = encodeURIComponent(
-    `Hi Buynify! I'm interested in ${product.name} (SKU: ${displaySku}) priced at ${formatBdtPrice(effectivePrice)}.`
-  );
-
   const variantOutOfStock =
     product.fulfillmentMode === "IN_STOCK" &&
     selectedVariant !== null &&
     selectedVariant.stockQty <= 0;
+
+  const isUnavailable =
+    product.fulfillmentMode === "OUT_OF_STOCK" || variantOutOfStock;
+
+  function handlePrimaryAction() {
+    if (isUnavailable) {
+      setNotifyOpen(true);
+      return;
+    }
+    if (!selectedVariant) return;
+    addToCart(
+      {
+        productId: product.id,
+        variantId: selectedVariant.id,
+        slug: product.slug,
+        name: product.name,
+        brandName: product.brand.name,
+        categorySlug: product.category.slug,
+        variantLabel: selectedVariant.label,
+        sku: selectedVariant.sku,
+        unitPriceBdt: effectivePrice,
+        imageUrl: primaryImageUrl,
+        itemFulfillmentMode:
+          product.fulfillmentMode === "PRE_BOOK" ? "PRE_BOOK" : "IN_STOCK",
+        preBookEtaText: product.preBookEtaText,
+        maxStockQty:
+          product.fulfillmentMode === "IN_STOCK"
+            ? selectedVariant.stockQty
+            : null,
+      },
+      1
+    );
+  }
 
   return (
     <div className="grid gap-8 lg:grid-cols-12 lg:gap-10">
@@ -409,11 +433,11 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
         <div className="mt-6 flex flex-wrap gap-3">
           <button
             type="button"
-            onClick={() => setStubOpen(true)}
+            onClick={handlePrimaryAction}
             className={`flex-1 rounded-xl px-5 py-3 text-sm font-semibold transition ${
               product.fulfillmentMode === "PRE_BOOK"
                 ? "bg-amber-600 text-white hover:bg-amber-700"
-                : product.fulfillmentMode === "OUT_OF_STOCK" || variantOutOfStock
+                : isUnavailable
                   ? "border border-zinc-900 bg-white text-zinc-900 hover:bg-zinc-100"
                   : "bg-zinc-900 text-white hover:bg-zinc-800"
             }`}
@@ -540,15 +564,14 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
         )}
       </dialog>
 
-      {/* Milestone 4 Action Stub Dialog */}
-      <InfoStubDialog
-        open={stubOpen}
-        title={variantOutOfStock ? "Notify Me When Back" : ctaLabel}
-        description={stubDescription}
-        detailText={`${product.name} · ${selectedVariant?.label ?? "Standard"} · SKU: ${displaySku} · ${formatBdtPrice(effectivePrice)}`}
-        primaryHref={`https://wa.me/8801700000000?text=${whatsappMessage}`}
-        primaryLabel="Order / Ask on WhatsApp"
-        onClose={() => setStubOpen(false)}
+      {/* Out-of-Stock Notify Me Dialog */}
+      <NotifyMeDialog
+        open={notifyOpen}
+        productId={product.id}
+        productName={product.name}
+        variantId={selectedVariant?.id ?? null}
+        variantLabel={selectedVariant?.label ?? null}
+        onClose={() => setNotifyOpen(false)}
       />
     </div>
   );

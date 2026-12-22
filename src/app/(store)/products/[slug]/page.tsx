@@ -2,10 +2,16 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { auth } from "@/lib/auth";
+import { db } from "@/lib/db";
 import { getProductBySlug, getRelatedProducts } from "@/lib/store-queries";
 import { ProductDetailClient } from "@/components/store/ProductDetailClient";
 import { ProductCard } from "@/components/store/ProductCard";
 import { RecentlyViewed } from "@/components/store/RecentlyViewed";
+import {
+  QuestionFormClient,
+  ReviewFormClient,
+} from "@/components/store/ProductCommunityClient";
 import type { PublicSpecRow } from "@/lib/store-types";
 
 export async function generateMetadata(
@@ -69,12 +75,40 @@ async function ProductDetailContent({
     notFound();
   }
 
-  const relatedProducts = await getRelatedProducts(
-    product.id,
-    product.category.id,
-    product.brand.id,
-    4
-  );
+  const [relatedProducts, session] = await Promise.all([
+    getRelatedProducts(
+      product.id,
+      product.category.id,
+      product.brand.id,
+      4
+    ),
+    auth(),
+  ]);
+
+  const isAuthenticated = Boolean(session?.user?.id);
+  let eligibleOrders: Array<{ orderId: string; orderNumber: string }> = [];
+
+  if (session?.user?.id) {
+    const deliveredOrders = await db.order.findMany({
+      where: {
+        userId: session.user.id,
+        status: "DELIVERED",
+        items: { some: { productId: product.id } },
+        reviews: {
+          none: {
+            productId: product.id,
+            userId: session.user.id,
+          },
+        },
+      },
+      orderBy: { createdAt: "desc" },
+      select: { id: true, orderNumber: true },
+    });
+    eligibleOrders = deliveredOrders.map((o) => ({
+      orderId: o.id,
+      orderNumber: o.orderNumber,
+    }));
+  }
 
   const groupedSpecs = groupSpecs(product.specs);
   const primaryImageUrl =
@@ -205,12 +239,12 @@ async function ProductDetailContent({
               Reviews are strictly verified against delivered Buynify orders.
             </p>
           </div>
-          <Link
-            href="/login"
-            className="rounded-lg border border-zinc-300 bg-white px-3.5 py-2 text-xs font-semibold text-zinc-800 transition hover:bg-zinc-50"
-          >
-            Sign in to Review (M4)
-          </Link>
+          <ReviewFormClient
+            productId={product.id}
+            productSlug={product.slug}
+            isAuthenticated={isAuthenticated}
+            eligibleOrders={eligibleOrders}
+          />
         </div>
 
         {product.reviews.length > 0 ? (
@@ -297,8 +331,8 @@ async function ProductDetailContent({
               No verified reviews yet
             </p>
             <p className="mt-1 text-xs text-zinc-600">
-              Submitting verified-purchase reviews launches in Milestone 4 for
-              customers with delivered orders.
+              Verified reviews can be submitted by signed-in customers after
+              their order is delivered.
             </p>
           </div>
         )}
@@ -322,12 +356,11 @@ async function ProductDetailContent({
               Ask about warranty, charger plug type, ROM/region, or pre-book ETA.
             </p>
           </div>
-          <Link
-            href="/login"
-            className="rounded-lg border border-zinc-300 bg-white px-3.5 py-2 text-xs font-semibold text-zinc-800 transition hover:bg-zinc-50"
-          >
-            Sign in to Ask (M4)
-          </Link>
+          <QuestionFormClient
+            productId={product.id}
+            productSlug={product.slug}
+            isAuthenticated={isAuthenticated}
+          />
         </div>
 
         {product.questions.length > 0 ? (
@@ -360,8 +393,7 @@ async function ProductDetailContent({
               No public questions answered yet
             </p>
             <p className="mt-1 text-xs text-zinc-600">
-              Customer Q&amp;A submission &amp; admin moderation launch in
-              Milestone 4. For quick help, message us on WhatsApp.
+              Sign in above to ask our team a question about this product.
             </p>
           </div>
         )}

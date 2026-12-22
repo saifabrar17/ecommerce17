@@ -20,11 +20,11 @@ const PRIMARY_NAV: NavItem[] = [
 ];
 
 const UPCOMING_NAV: NavItem[] = [
-  { label: "Orders", href: "/admin/orders", badge: "M4" },
-  { label: "Returns", href: "/admin/returns", badge: "M4" },
-  { label: "Warranty", href: "/admin/warranty", badge: "M4" },
-  { label: "Expenses", href: "/admin/expenses", badge: "M4" },
-  { label: "Community", href: "/admin/community", badge: "M4" },
+  { label: "Orders", href: "/admin/orders" },
+  { label: "Returns", href: "/admin/returns" },
+  { label: "Warranty", href: "/admin/warranty" },
+  { label: "Expenses", href: "/admin/expenses" },
+  { label: "Community", href: "/admin/community" },
 ];
 
 function isNavActive(pathname: string, href: string): boolean {
@@ -98,7 +98,7 @@ export function AdminNav() {
 
           <div>
             <p className="mb-2 px-3 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
-              Operations (Milestone 4)
+              Operations
             </p>
             <div className="space-y-1">{renderLinks(UPCOMING_NAV)}</div>
           </div>
