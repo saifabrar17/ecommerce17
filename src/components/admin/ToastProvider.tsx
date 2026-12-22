@@ -65,10 +65,10 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             role={t.variant === "error" ? "alert" : "status"}
             className={`pointer-events-auto flex items-start justify-between gap-3 rounded-xl border px-4 py-3 text-sm shadow-lg ${
               t.variant === "error"
-                ? "border-red-200 bg-red-50 text-red-800"
+                ? "border-red-200 bg-red-50 text-red-800 dark:border-red-800/60 dark:bg-red-950/50 dark:text-red-300"
                 : t.variant === "success"
-                  ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-                  : "border-zinc-200 bg-white text-zinc-800"
+                  ? "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-300"
+                  : "border-zinc-200 bg-white text-zinc-800 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200"
             }`}
           >
             <span className="font-medium">{t.message}</span>

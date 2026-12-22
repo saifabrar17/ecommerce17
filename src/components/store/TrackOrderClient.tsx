@@ -98,10 +98,10 @@ export function TrackOrderClient({
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <div className="text-center">
-        <h1 className="text-2xl font-bold tracking-tight text-zinc-900 sm:text-3xl">
+        <h1 className="text-2xl font-bold tracking-tight text-zinc-900 sm:text-3xl dark:text-zinc-100">
           Track Your Order
         </h1>
-        <p className="mt-1.5 text-sm text-zinc-600">
+        <p className="mt-1.5 text-sm text-zinc-600 dark:text-zinc-400">
           Enter your Order Number and phone number to see live status and
           pre-book progress.
         </p>
@@ -109,7 +109,7 @@ export function TrackOrderClient({
 
       <form
         onSubmit={handleSubmit}
-        className="grid min-w-0 gap-3 rounded-2xl border border-zinc-200 bg-white p-4 sm:grid-cols-12 sm:p-5"
+        className="grid min-w-0 gap-3 rounded-2xl border border-zinc-200 bg-white p-4 sm:grid-cols-12 sm:p-5 dark:border-zinc-800 dark:bg-zinc-900"
       >
         <input
           type="text"
@@ -117,7 +117,7 @@ export function TrackOrderClient({
           value={orderNumber}
           onChange={(e) => setOrderNumber(e.target.value)}
           placeholder="Order Number (e.g., BNF-2612-0042)"
-          className="w-full min-w-0 rounded-xl border border-zinc-300 px-3.5 py-2.5 font-mono text-sm uppercase outline-none focus:border-zinc-900 sm:col-span-5"
+          className="w-full min-w-0 rounded-xl border border-zinc-300 px-3.5 py-2.5 font-mono text-sm uppercase outline-none focus:border-zinc-900 sm:col-span-5 dark:border-zinc-700 dark:focus:border-zinc-400"
         />
         <input
           type="tel"
@@ -125,12 +125,12 @@ export function TrackOrderClient({
           value={phone}
           onChange={(e) => setPhone(e.target.value)}
           placeholder="Phone (01XXXXXXXXX)"
-          className="w-full min-w-0 rounded-xl border border-zinc-300 px-3.5 py-2.5 font-mono text-sm outline-none focus:border-zinc-900 sm:col-span-4"
+          className="w-full min-w-0 rounded-xl border border-zinc-300 px-3.5 py-2.5 font-mono text-sm outline-none focus:border-zinc-900 sm:col-span-4 dark:border-zinc-700 dark:focus:border-zinc-400"
         />
         <button
           type="submit"
           disabled={loading}
-          className="w-full rounded-xl bg-zinc-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-zinc-800 disabled:opacity-60 sm:col-span-3"
+          className="w-full rounded-xl bg-zinc-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-zinc-800 disabled:opacity-60 sm:col-span-3 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
         >
           {loading ? "Checking..." : "Track Order"}
         </button>
@@ -139,20 +139,20 @@ export function TrackOrderClient({
       {errorMsg && (
         <div
           role="alert"
-          className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
+          className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-800/60 dark:bg-red-950/50 dark:text-red-300"
         >
           {errorMsg}
         </div>
       )}
 
       {order && (
-        <div className="space-y-6 rounded-2xl border border-zinc-200 bg-white p-5 sm:p-6">
-          <div className="flex flex-wrap items-start justify-between gap-3 border-b border-zinc-100 pb-4">
+        <div className="space-y-6 rounded-2xl border border-zinc-200 bg-white p-5 sm:p-6 dark:border-zinc-800 dark:bg-zinc-900">
+          <div className="flex flex-wrap items-start justify-between gap-3 border-b border-zinc-100 pb-4 dark:border-zinc-800">
             <div>
-              <p className="font-mono text-lg font-bold text-zinc-900">
+              <p className="font-mono text-lg font-bold text-zinc-900 dark:text-zinc-100">
                 {order.orderNumber}
               </p>
-              <p className="text-xs text-zinc-500">
+              <p className="text-xs text-zinc-500 dark:text-zinc-400">
                 Placed on{" "}
                 {new Date(order.createdAt).toLocaleDateString("en-GB", {
                   day: "numeric",
@@ -168,7 +168,7 @@ export function TrackOrderClient({
               >
                 {ORDER_STATUS_LABELS[order.status]}
               </span>
-              <span className="rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-xs font-medium text-zinc-700">
+              <span className="rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-xs font-medium text-zinc-700 dark:border-zinc-800 dark:bg-zinc-800/60 dark:text-zinc-300">
                 {PAYMENT_STATUS_LABELS[order.paymentStatus]}
               </span>
             </div>
@@ -176,7 +176,7 @@ export function TrackOrderClient({
 
           {order.status !== "CANCELLED" && order.status !== "RETURNED" && (
             <div className="space-y-2">
-              <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+              <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                 {order.orderType === "IN_STOCK"
                   ? "Fulfillment Progress"
                   : "Pre-Book / Fulfillment Progress"}
@@ -190,10 +190,10 @@ export function TrackOrderClient({
                       key={step}
                       className={`rounded-lg border px-2.5 py-1 text-xs font-medium ${
                         isCurrent
-                          ? "border-zinc-900 bg-zinc-900 text-white"
+                          ? "border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900"
                           : completed
-                            ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-                            : "border-zinc-200 bg-zinc-50 text-zinc-400"
+                            ? "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-300"
+                            : "border-zinc-200 bg-zinc-50 text-zinc-400 dark:border-zinc-800 dark:bg-zinc-800/60 dark:text-zinc-500"
                       }`}
                     >
                       {ORDER_STATUS_LABELS[step]}
@@ -205,28 +205,28 @@ export function TrackOrderClient({
           )}
 
           <div className="space-y-2.5">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
               Items
             </h2>
             {order.items.map((item) => (
               <div
                 key={item.id}
-                className="flex items-center justify-between gap-3 rounded-xl border border-zinc-100 bg-zinc-50 px-4 py-3 text-sm"
+                className="flex items-center justify-between gap-3 rounded-xl border border-zinc-100 bg-zinc-50 px-4 py-3 text-sm dark:border-zinc-800 dark:bg-zinc-800/60"
               >
                 <div className="min-w-0 flex-1">
                   <Link
                     href={`/products/${item.product.slug}`}
-                    className="break-words font-semibold text-zinc-900 hover:underline"
+                    className="break-words font-semibold text-zinc-900 hover:underline dark:text-zinc-100"
                   >
                     {item.productTitle}
                   </Link>
-                  <p className="break-words text-xs text-zinc-600">
+                  <p className="break-words text-xs text-zinc-600 dark:text-zinc-400">
                     {item.variantLabel} &middot; Qty {item.quantity} &middot;{" "}
                     <span
                       className={
                         item.itemFulfillmentMode === "PRE_BOOK"
-                          ? "font-medium text-amber-700"
-                          : "font-medium text-emerald-700"
+                          ? "font-medium text-amber-700 dark:text-amber-400"
+                          : "font-medium text-emerald-700 dark:text-emerald-400"
                       }
                     >
                       {item.itemFulfillmentMode === "PRE_BOOK"
@@ -235,41 +235,41 @@ export function TrackOrderClient({
                     </span>
                   </p>
                 </div>
-                <span className="shrink-0 font-mono font-semibold text-zinc-900">
+                <span className="shrink-0 font-mono font-semibold text-zinc-900 dark:text-zinc-100">
                   {formatBdtPrice(item.unitPriceBdt * item.quantity)}
                 </span>
               </div>
             ))}
           </div>
 
-          <div className="grid min-w-0 gap-4 border-t border-zinc-100 pt-4 text-sm sm:grid-cols-2">
+          <div className="grid min-w-0 gap-4 border-t border-zinc-100 pt-4 text-sm sm:grid-cols-2 dark:border-zinc-800">
             <div className="min-w-0">
-              <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+              <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                 Delivery Address
               </p>
-              <p className="mt-1 break-words text-zinc-800">{order.address}</p>
-              <p className="text-xs text-zinc-500">
+              <p className="mt-1 break-words text-zinc-800 dark:text-zinc-200">{order.address}</p>
+              <p className="text-xs text-zinc-500 dark:text-zinc-400">
                 {order.district}, {order.division}
               </p>
             </div>
             <dl className="space-y-1 text-right">
-              <div className="flex justify-between text-zinc-600">
+              <div className="flex justify-between text-zinc-600 dark:text-zinc-400">
                 <dt>Subtotal</dt>
                 <dd className="font-mono">{formatBdtPrice(order.subtotal)}</dd>
               </div>
-              <div className="flex justify-between text-zinc-600">
+              <div className="flex justify-between text-zinc-600 dark:text-zinc-400">
                 <dt>Delivery Fee</dt>
                 <dd className="font-mono">{formatBdtPrice(order.deliveryFee)}</dd>
               </div>
               {order.discountTotal > 0 && (
-                <div className="flex justify-between text-emerald-700">
+                <div className="flex justify-between text-emerald-700 dark:text-emerald-400">
                   <dt>Discount</dt>
                   <dd className="font-mono">
                     &minus;{formatBdtPrice(order.discountTotal)}
                   </dd>
                 </div>
               )}
-              <div className="flex justify-between border-t border-zinc-100 pt-1 font-bold text-zinc-900">
+              <div className="flex justify-between border-t border-zinc-100 pt-1 font-bold text-zinc-900 dark:border-zinc-800 dark:text-zinc-100">
                 <dt>Grand Total</dt>
                 <dd className="font-mono">{formatBdtPrice(order.grandTotal)}</dd>
               </div>

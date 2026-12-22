@@ -44,9 +44,9 @@ interface ProductsListClientProps {
 }
 
 const MODE_BADGE: Record<ProductListRow["fulfillmentMode"], string> = {
-  IN_STOCK: "bg-emerald-100 text-emerald-800",
-  PRE_BOOK: "bg-amber-100 text-amber-800",
-  OUT_OF_STOCK: "bg-red-100 text-red-700",
+  IN_STOCK: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300",
+  PRE_BOOK: "bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300",
+  OUT_OF_STOCK: "bg-red-100 text-red-700 dark:bg-red-900/50 dark:text-red-400",
 };
 
 export function ProductsListClient({
@@ -212,17 +212,17 @@ export function ProductsListClient({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">
+          <h1 className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
             Products ({filtered.length})
           </h1>
-          <p className="mt-1 text-sm text-zinc-500">
+          <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
             Manage products, variants, RMB-to-BDT landed costs, specs, and Cloudinary media.
           </p>
         </div>
         <button
           type="button"
           onClick={openCreateModal}
-          className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800"
+          className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
         >
           + Add New
         </button>
@@ -230,9 +230,9 @@ export function ProductsListClient({
 
       {/* Search & Filters */}
       <search>
-        <div className="grid gap-3 rounded-xl border border-zinc-200 bg-white p-4 shadow-xs sm:grid-cols-2 lg:grid-cols-5">
+        <div className="grid gap-3 rounded-xl border border-zinc-200 bg-white p-4 shadow-xs sm:grid-cols-2 lg:grid-cols-5 dark:border-zinc-800 dark:bg-zinc-900">
           <div>
-            <label htmlFor="prod-search" className="mb-1 block text-xs font-medium text-zinc-600">
+            <label htmlFor="prod-search" className="mb-1 block text-xs font-medium text-zinc-600 dark:text-zinc-400">
               Search Name / SKU
             </label>
             <input
@@ -241,19 +241,19 @@ export function ProductsListClient({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search products..."
-              className="w-full rounded-lg border border-zinc-300 px-3 py-1.5 text-sm text-zinc-900"
+              className="w-full rounded-lg border border-zinc-300 px-3 py-1.5 text-sm text-zinc-900 dark:border-zinc-700 dark:text-zinc-100"
             />
           </div>
 
           <div>
-            <label htmlFor="prod-cat" className="mb-1 block text-xs font-medium text-zinc-600">
+            <label htmlFor="prod-cat" className="mb-1 block text-xs font-medium text-zinc-600 dark:text-zinc-400">
               Category
             </label>
             <select
               id="prod-cat"
               value={categoryId}
               onChange={(e) => setCategoryId(e.target.value)}
-              className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm text-zinc-900"
+              className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
             >
               <option value="">All Categories</option>
               {categories.map((c) => (
@@ -265,14 +265,14 @@ export function ProductsListClient({
           </div>
 
           <div>
-            <label htmlFor="prod-brand" className="mb-1 block text-xs font-medium text-zinc-600">
+            <label htmlFor="prod-brand" className="mb-1 block text-xs font-medium text-zinc-600 dark:text-zinc-400">
               Brand
             </label>
             <select
               id="prod-brand"
               value={brandId}
               onChange={(e) => setBrandId(e.target.value)}
-              className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm text-zinc-900"
+              className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
             >
               <option value="">All Brands</option>
               {brands.map((b) => (
@@ -284,14 +284,14 @@ export function ProductsListClient({
           </div>
 
           <div>
-            <label htmlFor="prod-mode" className="mb-1 block text-xs font-medium text-zinc-600">
+            <label htmlFor="prod-mode" className="mb-1 block text-xs font-medium text-zinc-600 dark:text-zinc-400">
               Fulfillment Mode
             </label>
             <select
               id="prod-mode"
               value={mode}
               onChange={(e) => setMode(e.target.value)}
-              className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm text-zinc-900"
+              className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
             >
               <option value="">All Modes</option>
               <option value="IN_STOCK">IN_STOCK</option>
@@ -301,14 +301,14 @@ export function ProductsListClient({
           </div>
 
           <div>
-            <label htmlFor="prod-pub" className="mb-1 block text-xs font-medium text-zinc-600">
+            <label htmlFor="prod-pub" className="mb-1 block text-xs font-medium text-zinc-600 dark:text-zinc-400">
               Published
             </label>
             <select
               id="prod-pub"
               value={publishedFilter}
               onChange={(e) => setPublishedFilter(e.target.value)}
-              className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm text-zinc-900"
+              className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
             >
               <option value="">All</option>
               <option value="true">Published</option>
@@ -319,7 +319,7 @@ export function ProductsListClient({
       </search>
 
       {/* Table */}
-      <div className="rounded-xl border border-zinc-200 bg-white shadow-xs">
+      <div className="rounded-xl border border-zinc-200 bg-white shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
         <div
           tabIndex={0}
           role="region"
@@ -327,7 +327,7 @@ export function ProductsListClient({
           className="max-h-[640px] overflow-auto"
         >
           <table className="w-full border-collapse text-left text-sm">
-            <thead className="sticky top-0 z-10 border-b border-zinc-200 bg-zinc-50 text-xs font-semibold uppercase tracking-wider text-zinc-500">
+            <thead className="sticky top-0 z-10 border-b border-zinc-200 bg-zinc-50 text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:border-zinc-800 dark:bg-zinc-800/60 dark:text-zinc-400">
               <tr>
                 <th className="px-4 py-3">Product</th>
                 <th className="px-4 py-3">Category / Brand</th>
@@ -338,10 +338,10 @@ export function ProductsListClient({
                 <th className="px-4 py-3 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-zinc-100">
+            <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
               {filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-4 py-10 text-center text-zinc-500">
+                  <td colSpan={7} className="px-4 py-10 text-center text-zinc-500 dark:text-zinc-400">
                     No matching products found.
                   </td>
                 </tr>
@@ -350,17 +350,17 @@ export function ProductsListClient({
                   const totalStock = p.variants.reduce((sum, v) => sum + v.stockQty, 0);
                   const thumb = p.media[0];
                   return (
-                    <tr key={p.id} className="hover:bg-zinc-50/70">
+                    <tr key={p.id} className="hover:bg-zinc-50/70 dark:hover:bg-zinc-800/50">
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-3">
                           {thumb && thumb.type === "IMAGE" ? (
                             <img
                               src={thumb.url}
                               alt={p.name}
-                              className="h-11 w-11 shrink-0 rounded-lg border border-zinc-200 object-cover bg-zinc-100"
+                              className="h-11 w-11 shrink-0 rounded-lg border border-zinc-200 object-cover bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-800"
                             />
                           ) : (
-                            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-zinc-200 bg-zinc-100 text-xs font-medium text-zinc-400">
+                            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-zinc-200 bg-zinc-100 text-xs font-medium text-zinc-400 dark:border-zinc-800 dark:bg-zinc-800 dark:text-zinc-500">
                               No img
                             </div>
                           )}
@@ -368,37 +368,37 @@ export function ProductsListClient({
                             <button
                               type="button"
                               onClick={() => openEditModal(p)}
-                              className="block truncate text-left font-medium text-zinc-900 hover:underline"
+                              className="block truncate text-left font-medium text-zinc-900 hover:underline dark:text-zinc-100"
                             >
                               {p.name}
                             </button>
-                            <div className="font-mono text-xs text-zinc-500">
+                            <div className="font-mono text-xs text-zinc-500 dark:text-zinc-400">
                               {p.productCode} • {p.variants.length} var
                             </div>
                           </div>
                         </div>
                       </td>
-                      <td className="px-4 py-3 text-zinc-700">
+                      <td className="px-4 py-3 text-zinc-700 dark:text-zinc-300">
                         <div>{p.category.name}</div>
-                        <div className="text-xs text-zinc-500">{p.brand.name}</div>
+                        <div className="text-xs text-zinc-500 dark:text-zinc-400">{p.brand.name}</div>
                       </td>
                       <td className="px-4 py-3">
                         {p.salePrice ? (
                           <div>
-                            <span className="font-semibold text-zinc-900">
+                            <span className="font-semibold text-zinc-900 dark:text-zinc-100">
                               {formatBdt(p.salePrice)}
                             </span>
-                            <span className="ml-1.5 text-xs text-zinc-400 line-through">
+                            <span className="ml-1.5 text-xs text-zinc-400 line-through dark:text-zinc-500">
                               {formatBdt(p.regularPrice)}
                             </span>
                           </div>
                         ) : (
-                          <span className="font-semibold text-zinc-900">
+                          <span className="font-semibold text-zinc-900 dark:text-zinc-100">
                             {formatBdt(p.regularPrice)}
                           </span>
                         )}
                       </td>
-                      <td className="px-4 py-3 font-medium text-zinc-800">
+                      <td className="px-4 py-3 font-medium text-zinc-800 dark:text-zinc-200">
                         {totalStock}
                       </td>
                       <td className="px-4 py-3">
@@ -412,8 +412,8 @@ export function ProductsListClient({
                         <span
                           className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${
                             p.isPublished
-                              ? "bg-zinc-900 text-white"
-                              : "bg-zinc-100 text-zinc-600"
+                              ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900"
+                              : "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400"
                           }`}
                         >
                           {p.isPublished ? "Published" : "Draft"}
@@ -424,14 +424,14 @@ export function ProductsListClient({
                           <button
                             type="button"
                             onClick={() => openEditModal(p)}
-                            className="rounded border border-zinc-200 px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-100"
+                            className="rounded border border-zinc-200 px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-800"
                           >
                             Edit
                           </button>
                           <button
                             type="button"
                             onClick={() => setDeleteTarget(p)}
-                            className="rounded border border-red-200 px-2.5 py-1 text-xs font-medium text-red-600 hover:bg-red-50"
+                            className="rounded border border-red-200 px-2.5 py-1 text-xs font-medium text-red-600 hover:bg-red-50 dark:border-red-800/60 dark:text-red-400 dark:hover:bg-red-950/60"
                           >
                             Delete
                           </button>
@@ -459,7 +459,7 @@ export function ProductsListClient({
         onClose={closeModal}
       >
         {loadingDetail ? (
-          <div className="flex items-center justify-center py-16 text-sm text-zinc-500">
+          <div className="flex items-center justify-center py-16 text-sm text-zinc-500 dark:text-zinc-400">
             Loading product details...
           </div>
         ) : (

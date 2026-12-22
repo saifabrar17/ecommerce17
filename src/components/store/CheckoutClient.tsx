@@ -19,28 +19,68 @@ interface CreatedOrderSummary {
   grandTotal: number;
 }
 
+interface SavedCheckoutAddress {
+  id: string;
+  label: string;
+  recipientName: string;
+  phone: string;
+  division: string;
+  district: string;
+  address: string;
+  isDefaultShipping: boolean;
+  isDefaultBilling: boolean;
+}
+
 export function CheckoutClient({
   initialName,
   initialPhone,
+  savedAddresses = [],
 }: {
   initialName?: string;
   initialPhone?: string;
+  savedAddresses?: SavedCheckoutAddress[];
 }) {
   const { items, inStockItems, preBookItems, subtotal, clearCart } = useCart();
   const hydrated = useIsHydrated();
   const { showToast } = useToast();
 
-  const [customerName, setCustomerName] = useState(initialName ?? "");
-  const [customerPhone, setCustomerPhone] = useState(initialPhone ?? "");
-  const [division, setDivision] = useState<string>("Dhaka");
-  const [district, setDistrict] = useState<string>("Dhaka");
-  const [address, setAddress] = useState("");
+  const defaultAddr =
+    savedAddresses.find((a) => a.isDefaultShipping) ??
+    savedAddresses[0] ??
+    null;
+
+  const [selectedAddressId, setSelectedAddressId] = useState<string>(
+    defaultAddr?.id ?? ""
+  );
+  const [customerName, setCustomerName] = useState(
+    defaultAddr?.recipientName ?? initialName ?? ""
+  );
+  const [customerPhone, setCustomerPhone] = useState(
+    defaultAddr?.phone ?? initialPhone ?? ""
+  );
+  const [division, setDivision] = useState<string>(
+    defaultAddr?.division ?? "Dhaka"
+  );
+  const [district, setDistrict] = useState<string>(
+    defaultAddr?.district ?? "Dhaka"
+  );
+  const [address, setAddress] = useState(defaultAddr?.address ?? "");
   const [note, setNote] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [createdOrder, setCreatedOrder] = useState<CreatedOrderSummary | null>(
     null
   );
+
+  function applySavedAddress(addr: SavedCheckoutAddress) {
+    setSelectedAddressId(addr.id);
+    setCustomerName(addr.recipientName);
+    setCustomerPhone(addr.phone);
+    setDivision(addr.division);
+    setDistrict(addr.district);
+    setAddress(addr.address);
+    setErrorMsg(null);
+  }
 
   const districts = BD_DISTRICTS_BY_DIVISION[division] ?? [division];
 
@@ -169,7 +209,7 @@ export function CheckoutClient({
           </Link>
           <Link
             href="/products"
-            className="rounded-xl border border-zinc-300 bg-white px-5 py-2.5 text-sm font-semibold text-zinc-800 hover:bg-zinc-50"
+            className="rounded-xl border border-zinc-300 bg-white px-5 py-2.5 text-sm font-semibold text-zinc-800 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
           >
             Continue Shopping
           </Link>
@@ -203,17 +243,58 @@ export function CheckoutClient({
     <div className="grid min-w-0 gap-8 lg:grid-cols-12">
       <div className="min-w-0 space-y-5 lg:col-span-7">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-zinc-900 sm:text-3xl">
+          <h1 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100 sm:text-3xl">
             Checkout
           </h1>
-          <p className="mt-1 text-sm text-zinc-600">
+          <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
             Guest checkout enabled &mdash; no account or online payment required.
           </p>
         </div>
 
+        {savedAddresses.length > 0 && (
+          <div className="rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
+            <div className="mb-2.5 flex items-center justify-between gap-2">
+              <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                Use a Saved Address
+              </p>
+              <Link
+                href="/account/addresses"
+                className="text-xs font-medium text-zinc-600 underline underline-offset-4 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+              >
+                Manage
+              </Link>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {savedAddresses.map((addr) => {
+                const isSelected = selectedAddressId === addr.id;
+                return (
+                  <button
+                    key={addr.id}
+                    type="button"
+                    onClick={() => applySavedAddress(addr)}
+                    className={`rounded-xl border px-3 py-2 text-left text-xs transition ${
+                      isSelected
+                        ? "border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900"
+                        : "border-zinc-200 bg-zinc-50 text-zinc-800 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+                    }`}
+                  >
+                    <span className="font-semibold">
+                      {addr.label}
+                      {addr.isDefaultShipping ? " (Default)" : ""}
+                    </span>
+                    <span className="mt-0.5 block opacity-80">
+                      {addr.district}, {addr.division}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         <form
           onSubmit={handleSubmit}
-          className="space-y-4 rounded-2xl border border-zinc-200 bg-white p-5 sm:p-6"
+          className="space-y-4 rounded-2xl border border-zinc-200 bg-white p-5 sm:p-6 dark:border-zinc-800 dark:bg-zinc-900"
         >
           {errorMsg && (
             <div
@@ -226,19 +307,19 @@ export function CheckoutClient({
 
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="block space-y-1.5 text-sm">
-              <span className="font-medium text-zinc-800">Full Name *</span>
+              <span className="font-medium text-zinc-800 dark:text-zinc-200">Full Name *</span>
               <input
                 type="text"
                 required
                 value={customerName}
                 onChange={(e) => setCustomerName(e.target.value)}
                 placeholder="e.g., Tanvir Ahmed"
-                className="w-full rounded-xl border border-zinc-300 px-3.5 py-2.5 text-sm outline-none focus:border-zinc-900"
+                className="w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2.5 text-sm text-zinc-900 outline-none focus:border-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:focus:border-zinc-400"
               />
             </label>
 
             <label className="block space-y-1.5 text-sm">
-              <span className="font-medium text-zinc-800">
+              <span className="font-medium text-zinc-800 dark:text-zinc-200">
                 BD Phone Number *
               </span>
               <input
@@ -247,18 +328,18 @@ export function CheckoutClient({
                 value={customerPhone}
                 onChange={(e) => setCustomerPhone(e.target.value)}
                 placeholder="01XXXXXXXXX"
-                className="w-full rounded-xl border border-zinc-300 px-3.5 py-2.5 font-mono text-sm outline-none focus:border-zinc-900"
+                className="w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2.5 font-mono text-sm text-zinc-900 outline-none focus:border-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:focus:border-zinc-400"
               />
             </label>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="block space-y-1.5 text-sm">
-              <span className="font-medium text-zinc-800">Division *</span>
+              <span className="font-medium text-zinc-800 dark:text-zinc-200">Division *</span>
               <select
                 value={division}
                 onChange={(e) => handleDivisionChange(e.target.value)}
-                className="w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-zinc-900"
+                className="w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2.5 text-sm text-zinc-900 outline-none focus:border-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:focus:border-zinc-400"
               >
                 {BD_DIVISIONS.map((div) => (
                   <option key={div} value={div}>
@@ -269,11 +350,11 @@ export function CheckoutClient({
             </label>
 
             <label className="block space-y-1.5 text-sm">
-              <span className="font-medium text-zinc-800">District *</span>
+              <span className="font-medium text-zinc-800 dark:text-zinc-200">District *</span>
               <select
                 value={district}
                 onChange={(e) => setDistrict(e.target.value)}
-                className="w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-zinc-900"
+                className="w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2.5 text-sm text-zinc-900 outline-none focus:border-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:focus:border-zinc-400"
               >
                 {districts.map((dist) => (
                   <option key={dist} value={dist}>
@@ -285,19 +366,19 @@ export function CheckoutClient({
           </div>
 
           <label className="block space-y-1.5 text-sm">
-            <span className="font-medium text-zinc-800">Delivery Address *</span>
+            <span className="font-medium text-zinc-800 dark:text-zinc-200">Delivery Address *</span>
             <textarea
               required
               rows={3}
               value={address}
               onChange={(e) => setAddress(e.target.value)}
               placeholder="House, Road, Block/Area, Landmark..."
-              className="w-full rounded-xl border border-zinc-300 px-3.5 py-2.5 text-sm outline-none focus:border-zinc-900"
+              className="w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2.5 text-sm text-zinc-900 outline-none focus:border-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:focus:border-zinc-400"
             />
           </label>
 
           <label className="block space-y-1.5 text-sm">
-            <span className="font-medium text-zinc-800">
+            <span className="font-medium text-zinc-800 dark:text-zinc-200">
               Order Note (Optional)
             </span>
             <textarea
@@ -305,11 +386,11 @@ export function CheckoutClient({
               value={note}
               onChange={(e) => setNote(e.target.value)}
               placeholder="Preferred call time, split delivery preference, gift note..."
-              className="w-full rounded-xl border border-zinc-300 px-3.5 py-2.5 text-sm outline-none focus:border-zinc-900"
+              className="w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2.5 text-sm text-zinc-900 outline-none focus:border-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:focus:border-zinc-400"
             />
           </label>
 
-          <div className="rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-3 text-xs text-zinc-700">
+          <div className="rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-3 text-xs text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
             <strong>Payment Method (Phase 1):</strong> Cash on Delivery / Manual
             Confirmation. We will call you to confirm stock availability,
             delivery charge, and final total before dispatching.
@@ -318,7 +399,7 @@ export function CheckoutClient({
           <button
             type="submit"
             disabled={submitting}
-            className="w-full rounded-xl bg-zinc-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-zinc-800 disabled:opacity-60"
+            className="w-full rounded-xl bg-zinc-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-zinc-800 disabled:opacity-60 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
           >
             {submitting
               ? "Placing Order..."
@@ -328,14 +409,14 @@ export function CheckoutClient({
       </div>
 
       <aside className="min-w-0 space-y-4 lg:col-span-5">
-        <div className="sticky top-28 space-y-4 rounded-2xl border border-zinc-200 bg-white p-5">
+        <div className="sticky top-28 space-y-4 rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-semibold text-zinc-900">
+            <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
               Order Items ({items.reduce((s, i) => s + i.quantity, 0)})
             </h2>
             <Link
               href="/cart"
-              className="text-xs font-medium text-zinc-600 underline underline-offset-4 hover:text-zinc-900"
+              className="text-xs font-medium text-zinc-600 underline underline-offset-4 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
             >
               Edit Cart
             </Link>

@@ -55,10 +55,10 @@ interface DraftItem {
 }
 
 const STATUS_BADGE: Record<PurchaseOrderRow["status"], string> = {
-  ORDERED: "bg-zinc-100 text-zinc-700",
-  IN_TRANSIT: "bg-amber-100 text-amber-800",
-  RECEIVED: "bg-emerald-100 text-emerald-800",
-  CANCELLED: "bg-red-100 text-red-700",
+  ORDERED: "bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300",
+  IN_TRANSIT: "bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300",
+  RECEIVED: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300",
+  CANCELLED: "bg-red-100 text-red-700 dark:bg-red-900/50 dark:text-red-400",
 };
 
 function generatePoNumber() {
@@ -365,10 +365,10 @@ export function PurchasesManager({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">
+          <h1 className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
             Purchases &amp; IMEI/Serial Registration
           </h1>
-          <p className="mt-1 text-sm text-zinc-500">
+          <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
             Log China/supplier purchases, receive shipments to increment variant stock
             atomically, and register individual IMEI/serial units.
           </p>
@@ -376,7 +376,7 @@ export function PurchasesManager({
         <button
           type="button"
           onClick={openCreatePurchase}
-          className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800"
+          className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
         >
           + New Purchase Order
         </button>
@@ -398,7 +398,7 @@ export function PurchasesManager({
         <form onSubmit={handleSavePurchase} className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-6">
             <div>
-              <label htmlFor="po-num" className="mb-1 block text-xs font-medium text-zinc-700">
+              <label htmlFor="po-num" className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
                 Purchase # *
               </label>
               <input
@@ -407,11 +407,11 @@ export function PurchasesManager({
                 required
                 value={purchaseNumber}
                 onChange={(e) => setPurchaseNumber(e.target.value)}
-                className="w-full rounded-lg border border-zinc-300 px-3 py-1.5 font-mono text-sm"
+                className="w-full rounded-lg border border-zinc-300 px-3 py-1.5 font-mono text-sm dark:border-zinc-700"
               />
             </div>
             <div className="sm:col-span-2">
-              <label htmlFor="po-supplier" className="mb-1 block text-xs font-medium text-zinc-700">
+              <label htmlFor="po-supplier" className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
                 Supplier Name *
               </label>
               <input
@@ -422,11 +422,11 @@ export function PurchasesManager({
                 value={supplierName}
                 onChange={(e) => setSupplierName(e.target.value)}
                 placeholder="e.g. Shenzhen Huaqiangbai / 1688"
-                className="w-full rounded-lg border border-zinc-300 px-3 py-1.5 text-sm"
+                className="w-full rounded-lg border border-zinc-300 px-3 py-1.5 text-sm dark:border-zinc-700"
               />
             </div>
             <div>
-              <label htmlFor="po-date" className="mb-1 block text-xs font-medium text-zinc-700">
+              <label htmlFor="po-date" className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
                 Date
               </label>
               <input
@@ -434,11 +434,11 @@ export function PurchasesManager({
                 type="date"
                 value={purchaseDate}
                 onChange={(e) => setPurchaseDate(e.target.value)}
-                className="w-full rounded-lg border border-zinc-300 px-3 py-1.5 text-sm"
+                className="w-full rounded-lg border border-zinc-300 px-3 py-1.5 text-sm dark:border-zinc-700"
               />
             </div>
             <div>
-              <label htmlFor="po-rate" className="mb-1 block text-xs font-medium text-zinc-700">
+              <label htmlFor="po-rate" className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
                 Rate (BDT/RMB) *
               </label>
               <input
@@ -449,11 +449,11 @@ export function PurchasesManager({
                 required
                 value={exchangeRate}
                 onChange={(e) => setExchangeRate(e.target.value)}
-                className="w-full rounded-lg border border-zinc-300 px-3 py-1.5 text-sm"
+                className="w-full rounded-lg border border-zinc-300 px-3 py-1.5 text-sm dark:border-zinc-700"
               />
             </div>
             <div>
-              <label htmlFor="po-ship" className="mb-1 block text-xs font-medium text-zinc-700">
+              <label htmlFor="po-ship" className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
                 Shipping (BDT)
               </label>
               <input
@@ -462,14 +462,14 @@ export function PurchasesManager({
                 min={0}
                 value={shippingCostBdt}
                 onChange={(e) => setShippingCostBdt(e.target.value)}
-                className="w-full rounded-lg border border-zinc-300 px-3 py-1.5 text-sm"
+                className="w-full rounded-lg border border-zinc-300 px-3 py-1.5 text-sm dark:border-zinc-700"
               />
             </div>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-3">
             <div>
-              <label htmlFor="po-customs" className="mb-1 block text-xs font-medium text-zinc-700">
+              <label htmlFor="po-customs" className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
                 Customs / Other (BDT)
               </label>
               <input
@@ -478,11 +478,11 @@ export function PurchasesManager({
                 min={0}
                 value={customsOtherBdt}
                 onChange={(e) => setCustomsOtherBdt(e.target.value)}
-                className="w-full rounded-lg border border-zinc-300 px-3 py-1.5 text-sm"
+                className="w-full rounded-lg border border-zinc-300 px-3 py-1.5 text-sm dark:border-zinc-700"
               />
             </div>
             <div className="sm:col-span-2">
-              <label htmlFor="po-notes" className="mb-1 block text-xs font-medium text-zinc-700">
+              <label htmlFor="po-notes" className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
                 Notes
               </label>
               <input
@@ -491,15 +491,15 @@ export function PurchasesManager({
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="Air cargo batch, tracking, or supplier invoice note"
-                className="w-full rounded-lg border border-zinc-300 px-3 py-1.5 text-sm"
+                className="w-full rounded-lg border border-zinc-300 px-3 py-1.5 text-sm dark:border-zinc-700"
               />
             </div>
           </div>
 
           {/* Line items */}
-          <div className="space-y-2 rounded-lg border border-zinc-200 bg-zinc-50 p-3">
+          <div className="space-y-2 rounded-lg border border-zinc-200 bg-zinc-50 p-3 dark:border-zinc-800 dark:bg-zinc-800/60">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+              <span className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                 Line Items
               </span>
               <button
@@ -510,7 +510,7 @@ export function PurchasesManager({
                     { variantId: variants[0]?.id ?? "", quantity: "1", unitCostRmb: "0" },
                   ])
                 }
-                className="rounded border border-zinc-300 bg-white px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-100"
+                className="rounded border border-zinc-300 bg-white px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
               >
                 + Add Item
               </button>
@@ -519,7 +519,7 @@ export function PurchasesManager({
             {items.map((item, idx) => (
               <div key={idx} className="grid gap-2 sm:grid-cols-12 sm:items-end">
                 <div className="sm:col-span-6">
-                  <label className="mb-1 block text-[11px] text-zinc-600">
+                  <label className="mb-1 block text-[11px] text-zinc-600 dark:text-zinc-400">
                     Product Variant
                   </label>
                   <select
@@ -531,7 +531,7 @@ export function PurchasesManager({
                         )
                       )
                     }
-                    className="w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1.5 text-sm"
+                    className="w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1.5 text-sm dark:border-zinc-700 dark:bg-zinc-900"
                   >
                     {variants.map((v) => (
                       <option key={v.id} value={v.id}>
@@ -542,7 +542,7 @@ export function PurchasesManager({
                   </select>
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="mb-1 block text-[11px] text-zinc-600">Qty</label>
+                  <label className="mb-1 block text-[11px] text-zinc-600 dark:text-zinc-400">Qty</label>
                   <input
                     type="number"
                     min={1}
@@ -555,11 +555,11 @@ export function PurchasesManager({
                         )
                       )
                     }
-                    className="w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1.5 text-sm"
+                    className="w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1.5 text-sm dark:border-zinc-700 dark:bg-zinc-900"
                   />
                 </div>
                 <div className="sm:col-span-3">
-                  <label className="mb-1 block text-[11px] text-zinc-600">
+                  <label className="mb-1 block text-[11px] text-zinc-600 dark:text-zinc-400">
                     Unit Cost (RMB ¥)
                   </label>
                   <input
@@ -575,7 +575,7 @@ export function PurchasesManager({
                         )
                       )
                     }
-                    className="w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1.5 text-sm"
+                    className="w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1.5 text-sm dark:border-zinc-700 dark:bg-zinc-900"
                   />
                 </div>
                 <div className="sm:col-span-1">
@@ -585,7 +585,7 @@ export function PurchasesManager({
                       onClick={() =>
                         setItems((prev) => prev.filter((_, i) => i !== idx))
                       }
-                      className="w-full rounded-lg border border-red-200 bg-white px-2 py-1.5 text-xs text-red-600 hover:bg-red-50"
+                      className="w-full rounded-lg border border-red-200 bg-white px-2 py-1.5 text-xs text-red-600 hover:bg-red-50 dark:border-red-800/60 dark:bg-zinc-900 dark:text-red-400 dark:hover:bg-red-950/60"
                     >
                       &times;
                     </button>
@@ -595,14 +595,14 @@ export function PurchasesManager({
             ))}
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-zinc-200 pt-4">
-            <div className="text-sm text-zinc-600">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-zinc-200 pt-4 dark:border-zinc-800">
+            <div className="text-sm text-zinc-600 dark:text-zinc-400">
               Subtotal:{" "}
-              <span className="font-semibold text-zinc-900">
+              <span className="font-semibold text-zinc-900 dark:text-zinc-100">
                 ¥{draftSummary.rmbSubtotal.toFixed(2)}
               </span>{" "}
               &bull; Estimated Total Landed Cost:{" "}
-              <span className="font-bold text-zinc-900">
+              <span className="font-bold text-zinc-900 dark:text-zinc-100">
                 {formatBdt(draftSummary.totalBdt)}
               </span>
             </div>
@@ -612,14 +612,14 @@ export function PurchasesManager({
                 type="button"
                 disabled={saving}
                 onClick={closeModal}
-                className="rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 disabled:opacity-50"
+                className="rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={saving || variants.length === 0}
-                className="rounded-lg bg-zinc-900 px-5 py-2 text-sm font-medium text-white hover:bg-zinc-800 disabled:opacity-50"
+                className="rounded-lg bg-zinc-900 px-5 py-2 text-sm font-medium text-white hover:bg-zinc-800 disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
               >
                 {saving
                   ? "Saving..."
@@ -634,16 +634,16 @@ export function PurchasesManager({
 
       {/* Purchase Orders List + Detail */}
       <div className="grid gap-6 lg:grid-cols-12">
-        <section className="rounded-xl border border-zinc-200 bg-white shadow-xs lg:col-span-5">
-          <div className="border-b border-zinc-200 px-5 py-4">
-            <h2 className="text-base font-semibold text-zinc-900">
+        <section className="rounded-xl border border-zinc-200 bg-white shadow-xs lg:col-span-5 dark:border-zinc-800 dark:bg-zinc-900">
+          <div className="border-b border-zinc-200 px-5 py-4 dark:border-zinc-800">
+            <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
               Purchase Orders ({purchases.length})
             </h2>
           </div>
 
-          <div className="max-h-[540px] divide-y divide-zinc-100 overflow-y-auto">
+          <div className="max-h-[540px] divide-y divide-zinc-100 overflow-y-auto dark:divide-zinc-800">
             {purchases.length === 0 ? (
-              <div className="p-6 text-center text-sm text-zinc-500">
+              <div className="p-6 text-center text-sm text-zinc-500 dark:text-zinc-400">
                 No purchase orders logged yet.
               </div>
             ) : (
@@ -655,11 +655,11 @@ export function PurchasesManager({
                     type="button"
                     onClick={() => setSelectedId(po.id)}
                     className={`w-full px-4 py-3.5 text-left transition-colors ${
-                      active ? "bg-zinc-100" : "hover:bg-zinc-50"
+                      active ? "bg-zinc-100 dark:bg-zinc-800" : "hover:bg-zinc-50 dark:hover:bg-zinc-800"
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-sm font-semibold text-zinc-900">
+                      <span className="font-mono text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                         {po.purchaseNumber}
                       </span>
                       <span
@@ -668,10 +668,10 @@ export function PurchasesManager({
                         {po.status}
                       </span>
                     </div>
-                    <div className="mt-1 text-xs text-zinc-600">
+                    <div className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
                       {po.supplierName} &bull; {formatBdt(po.totalCostBdt)}
                     </div>
-                    <div className="mt-0.5 text-[11px] text-zinc-400">
+                    <div className="mt-0.5 text-[11px] text-zinc-400 dark:text-zinc-500">
                       {new Date(po.purchaseDate).toLocaleDateString()} &bull;{" "}
                       {po.items.length} line(s)
                     </div>
@@ -683,13 +683,13 @@ export function PurchasesManager({
         </section>
 
         {/* Purchase Order Detail & Serial Registration */}
-        <section className="rounded-xl border border-zinc-200 bg-white p-5 shadow-xs lg:col-span-7">
+        <section className="rounded-xl border border-zinc-200 bg-white p-5 shadow-xs lg:col-span-7 dark:border-zinc-800 dark:bg-zinc-900">
           {selectedPurchase ? (
             <div className="space-y-5">
-              <div className="flex flex-wrap items-start justify-between gap-4 border-b border-zinc-200 pb-4">
+              <div className="flex flex-wrap items-start justify-between gap-4 border-b border-zinc-200 pb-4 dark:border-zinc-800">
                 <div>
                   <div className="flex items-center gap-2">
-                    <h2 className="font-mono text-lg font-bold text-zinc-900">
+                    <h2 className="font-mono text-lg font-bold text-zinc-900 dark:text-zinc-100">
                       {selectedPurchase.purchaseNumber}
                     </h2>
                     <span
@@ -698,14 +698,14 @@ export function PurchasesManager({
                       {selectedPurchase.status}
                     </span>
                   </div>
-                  <p className="mt-1 text-sm text-zinc-600">
+                  <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
                     Supplier: {selectedPurchase.supplierName} &bull; Rate:{" "}
                     {selectedPurchase.exchangeRate} BDT/RMB
                   </p>
-                  <p className="text-xs text-zinc-500">
+                  <p className="text-xs text-zinc-500 dark:text-zinc-400">
                     Shipping: {formatBdt(selectedPurchase.shippingCostBdt)} &bull; Customs:{" "}
                     {formatBdt(selectedPurchase.customsOtherBdt)} &bull; Total:{" "}
-                    <span className="font-semibold text-zinc-900">
+                    <span className="font-semibold text-zinc-900 dark:text-zinc-100">
                       {formatBdt(selectedPurchase.totalCostBdt)}
                     </span>
                   </p>
@@ -717,7 +717,7 @@ export function PurchasesManager({
                     <button
                       type="button"
                       onClick={() => startEditPurchase(selectedPurchase)}
-                      className="rounded-lg border border-zinc-300 px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50"
+                      className="rounded-lg border border-zinc-300 px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
                     >
                       Edit
                     </button>
@@ -726,7 +726,7 @@ export function PurchasesManager({
                     <button
                       type="button"
                       onClick={() => updatePurchaseStatus(selectedPurchase, "IN_TRANSIT")}
-                      className="rounded-lg border border-zinc-300 px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50"
+                      className="rounded-lg border border-zinc-300 px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
                     >
                       Mark In Transit
                     </button>
@@ -744,7 +744,7 @@ export function PurchasesManager({
                       <button
                         type="button"
                         onClick={() => updatePurchaseStatus(selectedPurchase, "CANCELLED")}
-                        className="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50"
+                        className="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 dark:border-red-800/60 dark:text-red-400 dark:hover:bg-red-950/60"
                       >
                         Cancel
                       </button>
@@ -754,7 +754,7 @@ export function PurchasesManager({
                     <button
                       type="button"
                       onClick={() => setDeleteTarget(selectedPurchase)}
-                      className="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50"
+                      className="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 dark:border-red-800/60 dark:text-red-400 dark:hover:bg-red-950/60"
                     >
                       Delete
                     </button>
@@ -769,20 +769,20 @@ export function PurchasesManager({
                   return (
                     <div
                       key={item.id}
-                      className="rounded-xl border border-zinc-200 bg-zinc-50/70 p-4 space-y-3"
+                      className="rounded-xl border border-zinc-200 bg-zinc-50/70 p-4 space-y-3 dark:border-zinc-800 dark:bg-zinc-800/50"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
-                          <div className="font-medium text-zinc-900">
+                          <div className="font-medium text-zinc-900 dark:text-zinc-100">
                             {item.variant.product.name} — {item.variant.label}
                           </div>
-                          <div className="font-mono text-xs text-zinc-500">
+                          <div className="font-mono text-xs text-zinc-500 dark:text-zinc-400">
                             SKU: {item.variant.sku} &bull; Qty: {item.quantity} &bull;
                             Unit Cost: ¥{item.unitCostRmb} ({formatBdt(item.unitLandedCostBdt)}/unit)
                           </div>
                         </div>
                         {item.variant.requiresSerial && (
-                          <span className="rounded bg-zinc-900 px-2 py-0.5 text-[11px] font-medium text-white">
+                          <span className="rounded bg-zinc-900 px-2 py-0.5 text-[11px] font-medium text-white dark:bg-zinc-100 dark:text-zinc-900">
                             Serials: {item.inventoryUnits.length}/{item.quantity}
                           </span>
                         )}
@@ -790,10 +790,10 @@ export function PurchasesManager({
 
                       {item.variant.requiresSerial &&
                         selectedPurchase.status === "RECEIVED" && (
-                          <div className="space-y-2 border-t border-zinc-200 pt-3">
+                          <div className="space-y-2 border-t border-zinc-200 pt-3 dark:border-zinc-800">
                             {remainingSlots > 0 && (
                               <div className="space-y-2">
-                                <label className="block text-xs font-medium text-zinc-700">
+                                <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300">
                                   Register IMEI / Serial Numbers ({remainingSlots} remaining,
                                   one per line or comma-separated)
                                 </label>
@@ -808,7 +808,7 @@ export function PurchasesManager({
                                       }))
                                     }
                                     placeholder="356912345678901&#10;356912345678902"
-                                    className="flex-1 rounded-lg border border-zinc-300 bg-white px-3 py-1.5 font-mono text-xs"
+                                    className="flex-1 rounded-lg border border-zinc-300 bg-white px-3 py-1.5 font-mono text-xs dark:border-zinc-700 dark:bg-zinc-900"
                                   />
                                   <button
                                     type="button"
@@ -816,7 +816,7 @@ export function PurchasesManager({
                                     onClick={() =>
                                       handleRegisterSerials(selectedPurchase.id, item.id)
                                     }
-                                    className="shrink-0 self-start rounded-lg bg-zinc-900 px-3.5 py-2 text-xs font-medium text-white hover:bg-zinc-800 disabled:opacity-50"
+                                    className="shrink-0 self-start rounded-lg bg-zinc-900 px-3.5 py-2 text-xs font-medium text-white hover:bg-zinc-800 disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
                                   >
                                     {savingSerialsFor === item.id
                                       ? "Saving..."
@@ -831,10 +831,10 @@ export function PurchasesManager({
                                 {item.inventoryUnits.map((u) => (
                                   <span
                                     key={u.id}
-                                    className="inline-flex items-center gap-1.5 rounded-md border border-zinc-200 bg-white px-2 py-1 font-mono text-xs text-zinc-800"
+                                    className="inline-flex items-center gap-1.5 rounded-md border border-zinc-200 bg-white px-2 py-1 font-mono text-xs text-zinc-800 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200"
                                   >
                                     {u.imeiOrSerial}
-                                    <span className="text-[10px] text-emerald-700">
+                                    <span className="text-[10px] text-emerald-700 dark:text-emerald-400">
                                       ({u.status})
                                     </span>
                                     {u.status === "IN_STOCK" && (
@@ -844,7 +844,7 @@ export function PurchasesManager({
                                         onClick={() =>
                                           handleRemoveSerial(selectedPurchase.id, u.id)
                                         }
-                                        className="text-zinc-400 hover:text-red-600"
+                                        className="text-zinc-400 hover:text-red-600 dark:text-zinc-500"
                                       >
                                         &times;
                                       </button>
@@ -861,7 +861,7 @@ export function PurchasesManager({
               </div>
             </div>
           ) : (
-            <p className="py-12 text-center text-sm text-zinc-500">
+            <p className="py-12 text-center text-sm text-zinc-500 dark:text-zinc-400">
               Select a purchase order to view items, receive stock, or register IMEI/serial
               numbers.
             </p>

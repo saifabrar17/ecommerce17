@@ -95,15 +95,15 @@ export function AdminModal({
       onClose={() => {
         if (open && !busy) onClose();
       }}
-      className={`m-auto ${SIZE_CLASSES[size]} max-h-[90vh] flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white p-0 text-zinc-900 shadow-2xl open:flex`}
+      className={`m-auto ${SIZE_CLASSES[size]} max-h-[90vh] flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white p-0 text-zinc-900 shadow-2xl open:flex dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100`}
     >
-      <div className="flex shrink-0 items-start justify-between gap-4 border-b border-zinc-200 bg-white px-6 py-4">
+      <div className="flex shrink-0 items-start justify-between gap-4 border-b border-zinc-200 bg-white px-6 py-4 dark:border-zinc-800 dark:bg-zinc-900">
         <div className="min-w-0">
-          <h1 id={titleId} className="text-lg font-semibold text-zinc-900">
+          <h1 id={titleId} className="text-lg font-semibold text-zinc-900 dark:text-zinc-100">
             {title}
           </h1>
           {description && (
-            <p id={descId} className="mt-0.5 text-sm text-zinc-500">
+            <p id={descId} className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">
               {description}
             </p>
           )}
@@ -113,7 +113,7 @@ export function AdminModal({
           onClick={onClose}
           disabled={busy}
           aria-label="Close modal"
-          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-lg leading-none text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 disabled:opacity-50"
+          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-lg leading-none text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 disabled:opacity-50 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
         >
           &times;
         </button>

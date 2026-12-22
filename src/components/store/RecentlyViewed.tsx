@@ -91,12 +91,12 @@ export function RecentlyViewed({ currentProduct }: RecentlyViewedProps) {
     <section aria-labelledby="recently-viewed-heading" className="space-y-4">
       <div className="flex items-end justify-between gap-2">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
             Continue Exploring
           </p>
           <h2
             id="recently-viewed-heading"
-            className="mt-0.5 text-xl font-bold tracking-tight text-zinc-900"
+            className="mt-0.5 text-xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100"
           >
             Recently Viewed
           </h2>
@@ -110,7 +110,7 @@ export function RecentlyViewed({ currentProduct }: RecentlyViewedProps) {
             <Link
               key={item.id}
               href={`/products/${item.slug}`}
-              className="group flex w-44 shrink-0 flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white transition hover:border-zinc-400 hover:shadow-xs sm:w-48"
+              className="group flex w-44 shrink-0 flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white transition hover:border-zinc-400 hover:shadow-xs sm:w-48 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-600"
             >
               <ProductVisual
                 src={item.imageUrl}
@@ -118,18 +118,18 @@ export function RecentlyViewed({ currentProduct }: RecentlyViewedProps) {
                 categorySlug={item.categorySlug}
                 brandName={item.brandName}
                 compact
-                className="aspect-square w-full border-b border-zinc-100"
+                className="aspect-square w-full border-b border-zinc-100 dark:border-zinc-800"
                 imgClassName="h-full w-full object-contain p-3 transition-transform duration-300 group-hover:scale-105"
               />
               <div className="flex flex-1 flex-col p-3">
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                   {item.brandName}
                 </p>
-                <p className="mt-0.5 line-clamp-2 text-xs font-semibold text-zinc-900">
+                <p className="mt-0.5 line-clamp-2 text-xs font-semibold text-zinc-900 dark:text-zinc-100">
                   {item.name}
                 </p>
                 <div className="mt-auto flex items-center justify-between gap-2 pt-2">
-                  <span className="font-mono text-xs font-bold text-zinc-900 tabular-nums">
+                  <span className="font-mono text-xs font-bold text-zinc-900 tabular-nums dark:text-zinc-100">
                     {formatBdtPrice(effective)}
                   </span>
                   <StatusBadge mode={item.fulfillmentMode} />

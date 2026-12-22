@@ -129,8 +129,8 @@ export function BrandsManager({ initialBrands }: BrandsManagerProps) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">Brands</h1>
-          <p className="mt-1 text-sm text-zinc-500">
+          <h1 className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">Brands</h1>
+          <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
             Manage product brands (e.g., Anker, Ugreen, Xiaomi, Apple) used across catalog
             filters and product pages.
           </p>
@@ -138,15 +138,15 @@ export function BrandsManager({ initialBrands }: BrandsManagerProps) {
         <button
           type="button"
           onClick={openCreate}
-          className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800"
+          className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
         >
           + Add New
         </button>
       </div>
 
-      <section className="rounded-xl border border-zinc-200 bg-white shadow-xs">
-        <div className="border-b border-zinc-200 px-5 py-4">
-          <h2 className="text-base font-semibold text-zinc-900">
+      <section className="rounded-xl border border-zinc-200 bg-white shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
+        <div className="border-b border-zinc-200 px-5 py-4 dark:border-zinc-800">
+          <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
             All Brands ({brands.length})
           </h2>
         </div>
@@ -158,7 +158,7 @@ export function BrandsManager({ initialBrands }: BrandsManagerProps) {
           className="max-h-[560px] overflow-auto"
         >
           <table className="w-full border-collapse text-left text-sm">
-            <thead className="sticky top-0 z-10 border-b border-zinc-200 bg-zinc-50 text-xs font-semibold uppercase tracking-wider text-zinc-500">
+            <thead className="sticky top-0 z-10 border-b border-zinc-200 bg-zinc-50 text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:border-zinc-800 dark:bg-zinc-800/60 dark:text-zinc-400">
               <tr>
                 <th className="px-4 py-3">Brand</th>
                 <th className="px-4 py-3">Slug</th>
@@ -166,49 +166,49 @@ export function BrandsManager({ initialBrands }: BrandsManagerProps) {
                 <th className="px-4 py-3 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-zinc-100">
+            <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
               {brands.length === 0 ? (
                 <tr>
-                  <td colSpan={4} className="px-4 py-8 text-center text-zinc-500">
+                  <td colSpan={4} className="px-4 py-8 text-center text-zinc-500 dark:text-zinc-400">
                     No brands found. Click &ldquo;+ Add New&rdquo; to create one.
                   </td>
                 </tr>
               ) : (
                 brands.map((brand) => (
-                  <tr key={brand.id} className="hover:bg-zinc-50/70">
-                    <td className="px-4 py-3 font-medium text-zinc-900">
+                  <tr key={brand.id} className="hover:bg-zinc-50/70 dark:hover:bg-zinc-800/50">
+                    <td className="px-4 py-3 font-medium text-zinc-900 dark:text-zinc-100">
                       <div className="flex items-center gap-2.5">
                         {brand.logoUrl ? (
                           <img
                             src={brand.logoUrl}
                             alt={`${brand.name} logo`}
-                            className="h-7 w-7 rounded border border-zinc-200 object-contain bg-white"
+                            className="h-7 w-7 rounded border border-zinc-200 object-contain bg-white dark:border-zinc-800 dark:bg-zinc-900"
                           />
                         ) : (
-                          <div className="flex h-7 w-7 items-center justify-center rounded border border-zinc-200 bg-zinc-100 text-xs font-semibold text-zinc-500">
+                          <div className="flex h-7 w-7 items-center justify-center rounded border border-zinc-200 bg-zinc-100 text-xs font-semibold text-zinc-500 dark:border-zinc-800 dark:bg-zinc-800 dark:text-zinc-400">
                             {brand.name.slice(0, 1).toUpperCase()}
                           </div>
                         )}
                         <span>{brand.name}</span>
                       </div>
                     </td>
-                    <td className="px-4 py-3 font-mono text-xs text-zinc-600">
+                    <td className="px-4 py-3 font-mono text-xs text-zinc-600 dark:text-zinc-400">
                       {brand.slug}
                     </td>
-                    <td className="px-4 py-3 text-zinc-700">{brand._count.products}</td>
+                    <td className="px-4 py-3 text-zinc-700 dark:text-zinc-300">{brand._count.products}</td>
                     <td className="px-4 py-3 text-right">
                       <div className="flex justify-end gap-2">
                         <button
                           type="button"
                           onClick={() => startEdit(brand)}
-                          className="rounded border border-zinc-200 px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-100"
+                          className="rounded border border-zinc-200 px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-800"
                         >
                           Edit
                         </button>
                         <button
                           type="button"
                           onClick={() => setDeleteTarget(brand)}
-                          className="rounded border border-red-200 px-2.5 py-1 text-xs font-medium text-red-600 hover:bg-red-50"
+                          className="rounded border border-red-200 px-2.5 py-1 text-xs font-medium text-red-600 hover:bg-red-50 dark:border-red-800/60 dark:text-red-400 dark:hover:bg-red-950/60"
                         >
                           Delete
                         </button>
@@ -236,7 +236,7 @@ export function BrandsManager({ initialBrands }: BrandsManagerProps) {
       >
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label htmlFor="brand-name" className="mb-1 block text-sm font-medium text-zinc-700">
+            <label htmlFor="brand-name" className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
               Name *
             </label>
             <input
@@ -251,12 +251,12 @@ export function BrandsManager({ initialBrands }: BrandsManagerProps) {
                 if (!slugTouched) setSlug(slugify(val));
               }}
               placeholder="e.g. Anker"
-              className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-900 outline-none focus:border-zinc-900"
+              className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-900 outline-none focus:border-zinc-900 dark:border-zinc-700 dark:text-zinc-100 dark:focus:border-zinc-400"
             />
           </div>
 
           <div>
-            <label htmlFor="brand-slug" className="mb-1 block text-sm font-medium text-zinc-700">
+            <label htmlFor="brand-slug" className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
               Slug *
             </label>
             <input
@@ -269,12 +269,12 @@ export function BrandsManager({ initialBrands }: BrandsManagerProps) {
                 setSlug(e.target.value);
               }}
               placeholder="anker"
-              className="w-full rounded-lg border border-zinc-300 px-3 py-2 font-mono text-sm text-zinc-900 outline-none focus:border-zinc-900"
+              className="w-full rounded-lg border border-zinc-300 px-3 py-2 font-mono text-sm text-zinc-900 outline-none focus:border-zinc-900 dark:border-zinc-700 dark:text-zinc-100 dark:focus:border-zinc-400"
             />
           </div>
 
           <div>
-            <label htmlFor="brand-logo" className="mb-1 block text-sm font-medium text-zinc-700">
+            <label htmlFor="brand-logo" className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
               Logo URL
             </label>
             <input
@@ -283,23 +283,23 @@ export function BrandsManager({ initialBrands }: BrandsManagerProps) {
               value={logoUrl}
               onChange={(e) => setLogoUrl(e.target.value)}
               placeholder="https://res.cloudinary.com/..."
-              className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-900 outline-none focus:border-zinc-900"
+              className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-900 outline-none focus:border-zinc-900 dark:border-zinc-700 dark:text-zinc-100 dark:focus:border-zinc-400"
             />
           </div>
 
-          <div className="flex items-center justify-end gap-3 border-t border-zinc-200 pt-4">
+          <div className="flex items-center justify-end gap-3 border-t border-zinc-200 pt-4 dark:border-zinc-800">
             <button
               type="button"
               disabled={saving}
               onClick={closeModal}
-              className="rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 disabled:opacity-50"
+              className="rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800 disabled:opacity-50"
+              className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800 disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
             >
               {saving ? "Saving..." : editingId ? "Update Brand" : "Create Brand"}
             </button>

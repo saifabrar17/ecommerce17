@@ -49,8 +49,8 @@ export function AdminNav() {
           onClick={() => setMobileOpen(false)}
           className={`flex items-center justify-between rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
             active
-              ? "bg-zinc-900 text-white"
-              : "text-zinc-700 hover:bg-zinc-100 hover:text-zinc-900"
+              ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900"
+              : "text-zinc-700 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white"
           }`}
         >
           <span>{item.label}</span>
@@ -69,14 +69,14 @@ export function AdminNav() {
 
   return (
     <>
-      <div className="flex items-center justify-between border-b border-zinc-200 bg-white px-4 py-3 lg:hidden">
-        <span className="text-sm font-semibold text-zinc-800">Navigation</span>
+      <div className="flex items-center justify-between border-b border-zinc-200 bg-white px-4 py-3 dark:border-zinc-800 dark:bg-zinc-900 lg:hidden">
+        <span className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">Navigation</span>
         <button
           type="button"
           aria-expanded={mobileOpen}
           aria-controls="admin-mobile-nav"
           onClick={() => setMobileOpen((prev) => !prev)}
-          className="rounded-lg border border-zinc-300 px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50"
+          className="rounded-lg border border-zinc-300 px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
         >
           {mobileOpen ? "Close Menu" : "Menu"}
         </button>
@@ -86,7 +86,7 @@ export function AdminNav() {
         id="admin-mobile-nav"
         className={`${
           mobileOpen ? "block" : "hidden"
-        } w-full shrink-0 border-b border-zinc-200 bg-white p-4 lg:block lg:w-60 lg:border-b-0 lg:border-r lg:min-h-[calc(100vh-65px)]`}
+        } w-full shrink-0 border-b border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900 lg:block lg:w-60 lg:border-b-0 lg:border-r lg:min-h-[calc(100vh-65px)]`}
       >
         <nav aria-label="Admin navigation" className="space-y-6">
           <div>

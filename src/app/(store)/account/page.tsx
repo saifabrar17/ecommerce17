@@ -12,165 +12,243 @@ import {
 } from "@/lib/order-utils";
 
 export const metadata: Metadata = {
-  title: "My Account & Orders",
+  title: "Account Overview",
 };
 
-async function AccountOrdersContent() {
+const ACTIVE_PREBOOK_STATUSES = [
+  "PENDING_CONFIRMATION",
+  "CONFIRMED",
+  "SOURCING_CHINA",
+  "IN_TRANSIT",
+  "ARRIVED_BD",
+  "PACKED",
+  "SHIPPED",
+] as const;
+
+async function AccountOverviewContent() {
   const session = await auth();
   if (!session?.user?.id) {
     redirect("/login?callbackUrl=/account");
   }
 
-  const orders = await db.order.findMany({
-    where: { userId: session.user.id },
-    orderBy: { createdAt: "desc" },
-    select: {
-      id: true,
-      orderNumber: true,
-      orderType: true,
-      status: true,
-      paymentStatus: true,
-      customerPhone: true,
-      grandTotal: true,
-      createdAt: true,
-      items: {
-        select: {
-          id: true,
-          productTitle: true,
-          variantLabel: true,
-          quantity: true,
-          unitPriceBdt: true,
-          itemFulfillmentMode: true,
-          product: { select: { slug: true } },
+  const userId = session.user.id;
+
+  const [
+    totalOrders,
+    activePreBooks,
+    deliveredOrders,
+    savedAddresses,
+    recentOrders,
+  ] = await Promise.all([
+    db.order.count({ where: { userId } }),
+    db.order.count({
+      where: {
+        userId,
+        orderType: { in: ["PRE_BOOK", "MIXED"] },
+        status: { in: [...ACTIVE_PREBOOK_STATUSES] },
+      },
+    }),
+    db.order.count({
+      where: { userId, status: "DELIVERED" },
+    }),
+    db.customerAddress.count({ where: { userId } }),
+    db.order.findMany({
+      where: { userId },
+      orderBy: { createdAt: "desc" },
+      take: 3,
+      select: {
+        id: true,
+        orderNumber: true,
+        orderType: true,
+        status: true,
+        paymentStatus: true,
+        grandTotal: true,
+        createdAt: true,
+        items: {
+          select: {
+            id: true,
+            productTitle: true,
+            quantity: true,
+          },
         },
       },
+    }),
+  ]);
+
+  const stats = [
+    {
+      label: "Total Orders",
+      value: totalOrders,
+      href: "/account/orders",
     },
-  });
+    {
+      label: "Active Pre-Books",
+      value: activePreBooks,
+      href: "/account/orders?filter=pre_book",
+    },
+    {
+      label: "Delivered Orders",
+      value: deliveredOrders,
+      href: "/account/orders?filter=delivered",
+    },
+    {
+      label: "Saved Addresses",
+      value: savedAddresses,
+      href: "/account/addresses",
+    },
+  ];
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-zinc-900 sm:text-3xl">
-            My Orders
-          </h1>
-          <p className="mt-1 break-words text-sm text-zinc-600">
-            Signed in as <strong className="break-all text-zinc-900">{session.user.email}</strong>
-          </p>
-        </div>
-        <Link
-          href="/products"
-          className="rounded-xl bg-zinc-900 px-4 py-2 text-xs font-semibold text-white hover:bg-zinc-800"
-        >
-          Shop More
-        </Link>
+      {/* Summary Cards */}
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {stats.map((stat) => (
+          <Link
+            key={stat.label}
+            href={stat.href}
+            className="rounded-2xl border border-zinc-200 bg-white p-5 transition hover:border-zinc-300 hover:shadow-xs dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-700"
+          >
+            <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+              {stat.label}
+            </p>
+            <p className="mt-2 font-mono text-2xl font-bold text-zinc-900 tabular-nums dark:text-zinc-100">
+              {stat.value}
+            </p>
+          </Link>
+        ))}
       </div>
 
-      {orders.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-zinc-300 bg-white px-6 py-14 text-center">
-          <p className="text-base font-semibold text-zinc-900">No orders yet</p>
-          <p className="mt-1 text-sm text-zinc-600">
-            Once you place an order while signed in, it will appear here with
-            live tracking and verified review access.
-          </p>
+      {/* Latest 3 Orders */}
+      <section className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-100 pb-3 dark:border-zinc-800">
+          <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
+            Recent Orders
+          </h2>
           <Link
-            href="/track"
-            className="mt-4 inline-block text-sm font-semibold text-zinc-900 underline underline-offset-4"
+            href="/account/orders"
+            className="text-xs font-semibold text-zinc-700 underline underline-offset-4 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white"
           >
-            Track a guest order instead &rarr;
+            View All Orders &rarr;
           </Link>
         </div>
-      ) : (
-        <div className="space-y-4">
-          {orders.map((order) => (
-            <article
-              key={order.id}
-              className="rounded-2xl border border-zinc-200 bg-white p-5"
+
+        {recentOrders.length === 0 ? (
+          <div className="py-10 text-center">
+            <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
+              No orders yet
+            </p>
+            <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+              Orders you place while signed in will appear here.
+            </p>
+            <Link
+              href="/products"
+              className="mt-4 inline-flex rounded-xl bg-zinc-900 px-4 py-2 text-xs font-semibold text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
             >
-              <div className="flex flex-wrap items-start justify-between gap-3 border-b border-zinc-100 pb-3">
-                <div>
-                  <p className="font-mono text-base font-bold text-zinc-900">
-                    {order.orderNumber}
-                  </p>
-                  <p className="text-xs text-zinc-500">
-                    {new Date(order.createdAt).toLocaleDateString("en-GB", {
-                      day: "numeric",
-                      month: "short",
-                      year: "numeric",
-                    })}
-                  </p>
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <span
-                    className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${ORDER_STATUS_CLASSES[order.status]}`}
-                  >
-                    {ORDER_STATUS_LABELS[order.status]}
-                  </span>
-                  <span className="rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-0.5 text-xs font-medium text-zinc-700">
-                    {PAYMENT_STATUS_LABELS[order.paymentStatus]}
-                  </span>
-                </div>
-              </div>
-
-              <div className="mt-3 space-y-2">
-                {order.items.map((item) => (
-                  <div
-                    key={item.id}
-                    className="flex min-w-0 flex-wrap items-center justify-between gap-2 text-sm"
-                  >
-                    <div className="min-w-0 flex-1 break-words">
-                      <Link
-                        href={`/products/${item.product.slug}`}
-                        className="font-medium text-zinc-900 hover:underline"
-                      >
-                        {item.productTitle}
-                      </Link>
-                      <span className="ml-2 text-xs text-zinc-500">
-                        {item.variantLabel} &middot; x{item.quantity}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-3">
-                      {order.status === "DELIVERED" && (
-                        <Link
-                          href={`/products/${item.product.slug}#reviews`}
-                          className="text-xs font-semibold text-emerald-700 hover:underline"
-                        >
-                          Write Review
-                        </Link>
-                      )}
-                      <span className="font-mono text-sm font-semibold text-zinc-900">
-                        {formatBdtPrice(item.unitPriceBdt * item.quantity)}
-                      </span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-zinc-100 pt-3">
-                <Link
-                  href={`/track?orderNumber=${encodeURIComponent(order.orderNumber)}&phone=${encodeURIComponent(order.customerPhone)}`}
-                  className="text-xs font-semibold text-zinc-900 underline underline-offset-4 hover:text-zinc-700"
+              Browse Products
+            </Link>
+          </div>
+        ) : (
+          <div className="mt-3 divide-y divide-zinc-100 dark:divide-zinc-800">
+            {recentOrders.map((order) => {
+              const totalQty = order.items.reduce((sum, i) => sum + i.quantity, 0);
+              return (
+                <div
+                  key={order.id}
+                  className="flex flex-wrap items-center justify-between gap-3 py-3.5"
                 >
-                  Track Progress &rarr;
-                </Link>
-                <span className="font-mono text-sm font-bold text-zinc-900">
-                  Total: {formatBdtPrice(order.grandTotal)}
-                </span>
-              </div>
-            </article>
-          ))}
-        </div>
-      )}
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Link
+                        href={`/account/orders/${encodeURIComponent(order.orderNumber)}`}
+                        className="font-mono text-sm font-bold text-zinc-900 hover:underline dark:text-zinc-100"
+                      >
+                        {order.orderNumber}
+                      </Link>
+                      <span
+                        className={`rounded-full border px-2 py-0.5 text-[11px] font-semibold ${ORDER_STATUS_CLASSES[order.status]}`}
+                      >
+                        {ORDER_STATUS_LABELS[order.status]}
+                      </span>
+                      <span className="rounded-full border border-zinc-200 bg-zinc-50 px-2 py-0.5 text-[11px] font-medium text-zinc-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
+                        {PAYMENT_STATUS_LABELS[order.paymentStatus]}
+                      </span>
+                    </div>
+                    <p className="mt-1 truncate text-xs text-zinc-500 dark:text-zinc-400">
+                      {new Date(order.createdAt).toLocaleDateString("en-GB", {
+                        day: "numeric",
+                        month: "short",
+                        year: "numeric",
+                      })}{" "}
+                      &middot; {totalQty} {totalQty === 1 ? "item" : "items"}
+                      {order.items[0] ? ` (${order.items[0].productTitle})` : ""}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <span className="font-mono text-sm font-bold text-zinc-900 tabular-nums dark:text-zinc-100">
+                      {formatBdtPrice(order.grandTotal)}
+                    </span>
+                    <Link
+                      href={`/account/orders/${encodeURIComponent(order.orderNumber)}`}
+                      className="rounded-lg border border-zinc-200 px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                    >
+                      Details
+                    </Link>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
+      {/* Quick Links */}
+      <div className="grid gap-3 sm:grid-cols-3">
+        <Link
+          href="/account/addresses"
+          className="rounded-2xl border border-zinc-200 bg-white p-4 transition hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-700"
+        >
+          <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+            Saved Addresses
+          </p>
+          <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+            Manage delivery addresses for faster checkout auto-fill.
+          </p>
+        </Link>
+        <Link
+          href="/account/profile"
+          className="rounded-2xl border border-zinc-200 bg-white p-4 transition hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-700"
+        >
+          <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+            Profile &amp; Password
+          </p>
+          <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+            Update your name, BD phone number, or change your password.
+          </p>
+        </Link>
+        <Link
+          href="/account/warranty"
+          className="rounded-2xl border border-zinc-200 bg-white p-4 transition hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-700"
+        >
+          <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+            My Warranty &amp; IMEIs
+          </p>
+          <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+            Check serial numbers and active warranty countdowns.
+          </p>
+        </Link>
+      </div>
     </div>
   );
 }
 
 export default function AccountPage() {
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
-      <Suspense fallback={<div className="h-64 animate-pulse rounded-2xl bg-zinc-200/70" />}>
-        <AccountOrdersContent />
-      </Suspense>
-    </div>
+    <Suspense
+      fallback={
+        <div className="h-64 animate-pulse rounded-2xl bg-zinc-200/70 dark:bg-zinc-800/70" />
+      }
+    >
+      <AccountOverviewContent />
+    </Suspense>
   );
 }

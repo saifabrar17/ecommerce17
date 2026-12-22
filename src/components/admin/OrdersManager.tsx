@@ -314,10 +314,10 @@ export function OrdersManager() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">
+          <h1 className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
             Orders &amp; Pre-Book Pipeline
           </h1>
-          <p className="mt-1 text-sm text-zinc-500">
+          <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
             Confirm online &amp; offline orders, assign IMEI/serials, and advance
             China air-cargo pre-book batches.
           </p>
@@ -325,14 +325,14 @@ export function OrdersManager() {
 
         <Link
           href="/admin/orders/new"
-          className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800"
+          className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
         >
           + Create Offline Order
         </Link>
       </div>
 
       {/* Tabs */}
-      <div className="flex flex-wrap gap-1.5 border-b border-zinc-200 pb-3">
+      <div className="flex flex-wrap gap-1.5 border-b border-zinc-200 pb-3 dark:border-zinc-800">
         {TABS.map((t) => (
           <button
             key={t.id}
@@ -340,8 +340,8 @@ export function OrdersManager() {
             onClick={() => setTab(t.id)}
             className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
               tab === t.id
-                ? "bg-zinc-900 text-white"
-                : "bg-white text-zinc-700 border border-zinc-200 hover:bg-zinc-100"
+                ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900"
+                : "bg-white text-zinc-700 border border-zinc-200 hover:bg-zinc-100 dark:bg-zinc-900 dark:text-zinc-300 dark:border-zinc-800 dark:hover:bg-zinc-800"
             }`}
           >
             {t.label}
@@ -357,12 +357,12 @@ export function OrdersManager() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search order #, phone, name..."
-            className="w-full min-w-0 rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs outline-none focus:border-zinc-900 sm:w-60"
+            className="w-full min-w-0 rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs outline-none focus:border-zinc-900 sm:w-60 dark:border-zinc-700 dark:bg-zinc-900 dark:focus:border-zinc-400"
           />
           <select
             value={source}
             onChange={(e) => setSource(e.target.value)}
-            className="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs outline-none focus:border-zinc-900"
+            className="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs outline-none focus:border-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:focus:border-zinc-400"
           >
             <option value="">All Sources</option>
             <option value="WEBSITE">Website</option>
@@ -373,14 +373,14 @@ export function OrdersManager() {
         </div>
 
         {tab === "pre_book" && selectedIds.length > 0 && (
-          <div className="flex items-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-1.5">
+          <div className="flex items-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-1.5 dark:border-indigo-800/60 dark:bg-indigo-950/50">
             <span className="text-xs font-semibold text-indigo-900">
               {selectedIds.length} selected
             </span>
             <select
               value={bulkStatus}
               onChange={(e) => setBulkStatus(e.target.value)}
-              className="rounded-lg border border-indigo-300 bg-white px-2 py-1 text-xs outline-none"
+              className="rounded-lg border border-indigo-300 bg-white px-2 py-1 text-xs outline-none dark:bg-zinc-900"
             >
               <option value="SOURCING_CHINA">Sourcing in China</option>
               <option value="IN_TRANSIT">In Transit</option>
@@ -400,9 +400,9 @@ export function OrdersManager() {
       </div>
 
       {/* Table */}
-      <div className="overflow-x-auto rounded-xl border border-zinc-200 bg-white">
+      <div className="overflow-x-auto rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
         <table className="w-full min-w-[48rem] border-collapse text-left text-xs">
-          <thead className="border-b border-zinc-200 bg-zinc-50 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+          <thead className="border-b border-zinc-200 bg-zinc-50 text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:border-zinc-800 dark:bg-zinc-800/60 dark:text-zinc-400">
             <tr>
               {tab === "pre_book" && <th className="w-10 px-3 py-3">Sel</th>}
               <th className="px-4 py-3">Order</th>
@@ -414,37 +414,37 @@ export function OrdersManager() {
               <th className="px-4 py-3 text-right">Action</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-zinc-100">
+          <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
             {loading ? (
               <tr>
-                <td colSpan={tab === "pre_book" ? 8 : 7} className="px-4 py-10 text-center text-zinc-500">
+                <td colSpan={tab === "pre_book" ? 8 : 7} className="px-4 py-10 text-center text-zinc-500 dark:text-zinc-400">
                   Loading orders...
                 </td>
               </tr>
             ) : orders.length === 0 ? (
               <tr>
-                <td colSpan={tab === "pre_book" ? 8 : 7} className="px-4 py-10 text-center text-zinc-500">
+                <td colSpan={tab === "pre_book" ? 8 : 7} className="px-4 py-10 text-center text-zinc-500 dark:text-zinc-400">
                   No orders found in this view.
                 </td>
               </tr>
             ) : (
               orders.map((order) => (
-                <tr key={order.id} className="hover:bg-zinc-50">
+                <tr key={order.id} className="hover:bg-zinc-50 dark:hover:bg-zinc-800">
                   {tab === "pre_book" && (
                     <td className="px-3 py-3">
                       <input
                         type="checkbox"
                         checked={selectedIds.includes(order.id)}
                         onChange={() => toggleSelect(order.id)}
-                        className="h-4 w-4 rounded border-zinc-300 accent-zinc-900"
+                        className="h-4 w-4 rounded border-zinc-300 accent-zinc-900 dark:border-zinc-700"
                       />
                     </td>
                   )}
                   <td className="px-4 py-3">
-                    <p className="font-mono font-bold text-zinc-900">
+                    <p className="font-mono font-bold text-zinc-900 dark:text-zinc-100">
                       {order.orderNumber}
                     </p>
-                    <p className="text-[11px] text-zinc-500">
+                    <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
                       {new Date(order.createdAt).toLocaleDateString("en-GB", {
                         day: "numeric",
                         month: "short",
@@ -452,26 +452,26 @@ export function OrdersManager() {
                     </p>
                   </td>
                   <td className="px-4 py-3">
-                    <p className="font-semibold text-zinc-900">{order.customerName}</p>
-                    <p className="font-mono text-[11px] text-zinc-600">
+                    <p className="font-semibold text-zinc-900 dark:text-zinc-100">{order.customerName}</p>
+                    <p className="font-mono text-[11px] text-zinc-600 dark:text-zinc-400">
                       {order.customerPhone}
                     </p>
                   </td>
                   <td className="px-4 py-3">
-                    <p className="font-medium text-zinc-800">
+                    <p className="font-medium text-zinc-800 dark:text-zinc-200">
                       {ORDER_SOURCE_LABELS[order.source]}
                     </p>
-                    <p className="text-[11px] text-zinc-500">{order.orderType}</p>
+                    <p className="text-[11px] text-zinc-500 dark:text-zinc-400">{order.orderType}</p>
                   </td>
-                  <td className="px-4 py-3 text-zinc-700">
+                  <td className="px-4 py-3 text-zinc-700 dark:text-zinc-300">
                     {order.items.reduce((s, i) => s + i.quantity, 0)} unit(s)
                     {order.items.some((i) => i.variant.requiresSerial) && (
-                      <span className="ml-1.5 rounded bg-zinc-100 px-1.5 py-0.5 text-[10px] font-medium text-zinc-600">
+                      <span className="ml-1.5 rounded bg-zinc-100 px-1.5 py-0.5 text-[10px] font-medium text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400">
                         Serial
                       </span>
                     )}
                   </td>
-                  <td className="px-4 py-3 font-mono font-bold text-zinc-900">
+                  <td className="px-4 py-3 font-mono font-bold text-zinc-900 dark:text-zinc-100">
                     {formatBdt(order.grandTotal)}
                   </td>
                   <td className="px-4 py-3">
@@ -485,7 +485,7 @@ export function OrdersManager() {
                     <button
                       type="button"
                       onClick={() => openOrderDetail(order.id)}
-                      className="rounded-lg border border-zinc-300 bg-white px-2.5 py-1 text-xs font-semibold text-zinc-800 hover:bg-zinc-100"
+                      className="rounded-lg border border-zinc-300 bg-white px-2.5 py-1 text-xs font-semibold text-zinc-800 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
                     >
                       Manage
                     </button>
@@ -505,14 +505,14 @@ export function OrdersManager() {
             if (e.target === e.currentTarget) setActiveOrderId(null);
           }}
         >
-          <div className="w-full max-w-4xl rounded-2xl border border-zinc-200 bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-zinc-200 px-5 py-4">
+          <div className="w-full max-w-4xl rounded-2xl border border-zinc-200 bg-white shadow-2xl dark:border-zinc-800 dark:bg-zinc-900">
+            <div className="flex items-center justify-between border-b border-zinc-200 px-5 py-4 dark:border-zinc-800">
               <div>
-                <h2 className="font-mono text-lg font-bold text-zinc-900">
+                <h2 className="font-mono text-lg font-bold text-zinc-900 dark:text-zinc-100">
                   {detail ? detail.order.orderNumber : "Loading..."}
                 </h2>
                 {detail && (
-                  <p className="text-xs text-zinc-500">
+                  <p className="text-xs text-zinc-500 dark:text-zinc-400">
                     {ORDER_SOURCE_LABELS[detail.order.source]} &middot;{" "}
                     {detail.order.orderType} &middot;{" "}
                     {ORDER_STATUS_LABELS[detail.order.status]}
@@ -522,56 +522,56 @@ export function OrdersManager() {
               <button
                 type="button"
                 onClick={() => setActiveOrderId(null)}
-                className="rounded-lg border border-zinc-200 px-3 py-1 text-xs font-semibold text-zinc-700 hover:bg-zinc-100"
+                className="rounded-lg border border-zinc-200 px-3 py-1 text-xs font-semibold text-zinc-700 hover:bg-zinc-100 dark:border-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-800"
               >
                 Close &times;
               </button>
             </div>
 
             {detailLoading || !detail ? (
-              <div className="p-8 text-center text-sm text-zinc-500">
+              <div className="p-8 text-center text-sm text-zinc-500 dark:text-zinc-400">
                 Loading order details...
               </div>
             ) : (
               <div className="space-y-6 p-5">
                 {/* Customer Info + Phone History Badge */}
-                <div className="grid gap-4 rounded-xl border border-zinc-200 bg-zinc-50 p-4 sm:grid-cols-2">
+                <div className="grid gap-4 rounded-xl border border-zinc-200 bg-zinc-50 p-4 sm:grid-cols-2 dark:border-zinc-800 dark:bg-zinc-800/60">
                   <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                       Customer
                     </p>
-                    <p className="mt-1 text-sm font-bold text-zinc-900">
+                    <p className="mt-1 text-sm font-bold text-zinc-900 dark:text-zinc-100">
                       {detail.order.customerName}
                     </p>
-                    <p className="font-mono text-sm text-zinc-800">
+                    <p className="font-mono text-sm text-zinc-800 dark:text-zinc-200">
                       {detail.order.customerPhone}
                     </p>
-                    <p className="mt-1 text-xs text-zinc-600">
+                    <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
                       {detail.order.address}, {detail.order.district},{" "}
                       {detail.order.division}
                     </p>
                   </div>
                   <div className="space-y-1.5">
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                       Customer Phone History
                     </p>
                     {detail.phoneHistory.totalPrevious === 0 ? (
-                      <span className="inline-block rounded-full border border-zinc-200 bg-white px-2.5 py-1 text-xs font-medium text-zinc-600">
+                      <span className="inline-block rounded-full border border-zinc-200 bg-white px-2.5 py-1 text-xs font-medium text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
                         First order from this phone number
                       </span>
                     ) : (
                       <div className="flex flex-wrap gap-1.5">
-                        <span className="rounded-full border border-zinc-200 bg-white px-2.5 py-0.5 text-xs font-semibold text-zinc-800">
+                        <span className="rounded-full border border-zinc-200 bg-white px-2.5 py-0.5 text-xs font-semibold text-zinc-800 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200">
                           {detail.phoneHistory.totalPrevious} previous
                         </span>
-                        <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
+                        <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-800 dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-300">
                           {detail.phoneHistory.deliveredCount} Delivered
                         </span>
-                        <span className="rounded-full border border-red-200 bg-red-50 px-2.5 py-0.5 text-xs font-semibold text-red-800">
+                        <span className="rounded-full border border-red-200 bg-red-50 px-2.5 py-0.5 text-xs font-semibold text-red-800 dark:border-red-800/60 dark:bg-red-950/50 dark:text-red-300">
                           {detail.phoneHistory.cancelledCount} Cancelled
                         </span>
                         {detail.phoneHistory.returnedCount > 0 && (
-                          <span className="rounded-full border border-orange-200 bg-orange-50 px-2.5 py-0.5 text-xs font-semibold text-orange-800">
+                          <span className="rounded-full border border-orange-200 bg-orange-50 px-2.5 py-0.5 text-xs font-semibold text-orange-800 dark:border-orange-800/60 dark:bg-orange-950/50 dark:text-orange-300">
                             {detail.phoneHistory.returnedCount} Returned
                           </span>
                         )}
@@ -582,7 +582,7 @@ export function OrdersManager() {
 
                 {/* Items & IMEI/Serial Assignment */}
                 <div className="space-y-3">
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                     Order Items &amp; Serial Assignment
                   </h3>
                   {detail.order.items.map((item) => {
@@ -606,14 +606,14 @@ export function OrdersManager() {
                     return (
                       <div
                         key={item.id}
-                        className="rounded-xl border border-zinc-200 bg-white p-4"
+                        className="rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900"
                       >
                         <div className="flex flex-wrap items-start justify-between gap-2">
                           <div>
-                            <p className="text-sm font-semibold text-zinc-900">
+                            <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                               {item.productTitle} — {item.variantLabel}
                             </p>
-                            <p className="text-xs text-zinc-500">
+                            <p className="text-xs text-zinc-500 dark:text-zinc-400">
                               SKU: <span className="font-mono">{item.sku}</span> &middot;{" "}
                               {item.itemFulfillmentMode} &middot; Qty{" "}
                               <strong>{item.quantity}</strong> &middot; Current Stock:{" "}
@@ -621,19 +621,19 @@ export function OrdersManager() {
                             </p>
                           </div>
                           <div className="text-right font-mono text-xs">
-                            <p className="font-bold text-zinc-900">
+                            <p className="font-bold text-zinc-900 dark:text-zinc-100">
                               {formatBdt(item.unitPriceBdt * item.quantity)}
                             </p>
-                            <p className="text-zinc-500">
+                            <p className="text-zinc-500 dark:text-zinc-400">
                               Cost: {formatBdt(item.unitLandedCostBdt)}/unit
                             </p>
                           </div>
                         </div>
 
                         {item.variant.requiresSerial && (
-                          <div className="mt-3 rounded-lg border border-zinc-100 bg-zinc-50 p-3">
+                          <div className="mt-3 rounded-lg border border-zinc-100 bg-zinc-50 p-3 dark:border-zinc-800 dark:bg-zinc-800/60">
                             <div className="flex flex-wrap items-center justify-between gap-2">
-                              <p className="text-xs font-semibold text-zinc-700">
+                              <p className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
                                 IMEI / Serial Numbers ({item.inventoryUnits.length}/
                                 {item.quantity} assigned)
                               </p>
@@ -642,7 +642,7 @@ export function OrdersManager() {
                                   type="button"
                                   disabled={saving}
                                   onClick={() => handleAssignSerials(item.id)}
-                                  className="rounded-md bg-zinc-900 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-zinc-800 disabled:opacity-60"
+                                  className="rounded-md bg-zinc-900 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-zinc-800 disabled:opacity-60 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
                                 >
                                   Save Serials
                                 </button>
@@ -650,7 +650,7 @@ export function OrdersManager() {
                             </div>
 
                             {combinedOptions.length === 0 ? (
-                              <p className="mt-2 text-xs text-amber-700">
+                              <p className="mt-2 text-xs text-amber-700 dark:text-amber-400">
                                 No IN_STOCK IMEI/serial units available for this
                                 variant. Register units in Purchases first.
                               </p>
@@ -663,8 +663,8 @@ export function OrdersManager() {
                                       key={unit.id}
                                       className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1 font-mono text-xs ${
                                         checked
-                                          ? "border-zinc-900 bg-zinc-900 text-white"
-                                          : "border-zinc-300 bg-white text-zinc-800"
+                                          ? "border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900"
+                                          : "border-zinc-300 bg-white text-zinc-800 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200"
                                       }`}
                                     >
                                       <input
@@ -689,7 +689,7 @@ export function OrdersManager() {
 
                             {detail.order.status === "DELIVERED" &&
                               item.inventoryUnits.some((u) => u.warrantyEndsAt) && (
-                                <p className="mt-2 text-[11px] font-medium text-emerald-700">
+                                <p className="mt-2 text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
                                   Warranty active until{" "}
                                   {new Date(
                                     item.inventoryUnits[0].warrantyEndsAt!
@@ -704,45 +704,45 @@ export function OrdersManager() {
                 </div>
 
                 {/* Financials & Notes */}
-                <div className="grid gap-3 rounded-xl border border-zinc-200 bg-white p-4 sm:grid-cols-4">
+                <div className="grid gap-3 rounded-xl border border-zinc-200 bg-white p-4 sm:grid-cols-4 dark:border-zinc-800 dark:bg-zinc-900">
                   <label className="block space-y-1 text-xs">
-                    <span className="font-semibold text-zinc-700">Delivery Fee</span>
+                    <span className="font-semibold text-zinc-700 dark:text-zinc-300">Delivery Fee</span>
                     <input
                       type="number"
                       min={0}
                       value={deliveryFee}
                       onChange={(e) => setDeliveryFee(Number(e.target.value))}
-                      className="w-full rounded-lg border border-zinc-300 px-2.5 py-1.5 font-mono text-xs"
+                      className="w-full rounded-lg border border-zinc-300 px-2.5 py-1.5 font-mono text-xs dark:border-zinc-700"
                     />
                   </label>
                   <label className="block space-y-1 text-xs">
-                    <span className="font-semibold text-zinc-700">Discount</span>
+                    <span className="font-semibold text-zinc-700 dark:text-zinc-300">Discount</span>
                     <input
                       type="number"
                       min={0}
                       value={discountTotal}
                       onChange={(e) => setDiscountTotal(Number(e.target.value))}
-                      className="w-full rounded-lg border border-zinc-300 px-2.5 py-1.5 font-mono text-xs"
+                      className="w-full rounded-lg border border-zinc-300 px-2.5 py-1.5 font-mono text-xs dark:border-zinc-700"
                     />
                   </label>
                   <label className="block space-y-1 text-xs">
-                    <span className="font-semibold text-zinc-700">Paid Amount</span>
+                    <span className="font-semibold text-zinc-700 dark:text-zinc-300">Paid Amount</span>
                     <input
                       type="number"
                       min={0}
                       value={paidAmount}
                       onChange={(e) => setPaidAmount(Number(e.target.value))}
-                      className="w-full rounded-lg border border-zinc-300 px-2.5 py-1.5 font-mono text-xs"
+                      className="w-full rounded-lg border border-zinc-300 px-2.5 py-1.5 font-mono text-xs dark:border-zinc-700"
                     />
                   </label>
                   <label className="block space-y-1 text-xs">
-                    <span className="font-semibold text-zinc-700">Payment Status</span>
+                    <span className="font-semibold text-zinc-700 dark:text-zinc-300">Payment Status</span>
                     <select
                       value={paymentStatus}
                       onChange={(e) =>
                         setPaymentStatus(e.target.value as PaymentStatus)
                       }
-                      className="w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1.5 text-xs"
+                      className="w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1.5 text-xs dark:border-zinc-700 dark:bg-zinc-900"
                     >
                       {(Object.keys(PAYMENT_STATUS_LABELS) as PaymentStatus[]).map(
                         (ps) => (
@@ -755,29 +755,29 @@ export function OrdersManager() {
                   </label>
 
                   <label className="block space-y-1 text-xs sm:col-span-2">
-                    <span className="font-semibold text-zinc-700">Customer Note</span>
+                    <span className="font-semibold text-zinc-700 dark:text-zinc-300">Customer Note</span>
                     <textarea
                       rows={2}
                       value={note}
                       onChange={(e) => setNote(e.target.value)}
-                      className="w-full rounded-lg border border-zinc-300 px-2.5 py-1.5 text-xs"
+                      className="w-full rounded-lg border border-zinc-300 px-2.5 py-1.5 text-xs dark:border-zinc-700"
                     />
                   </label>
                   <label className="block space-y-1 text-xs sm:col-span-2">
-                    <span className="font-semibold text-zinc-700">Admin Note</span>
+                    <span className="font-semibold text-zinc-700 dark:text-zinc-300">Admin Note</span>
                     <textarea
                       rows={2}
                       value={adminNote}
                       onChange={(e) => setAdminNote(e.target.value)}
                       placeholder="Call confirmation notes, batch code..."
-                      className="w-full rounded-lg border border-zinc-300 px-2.5 py-1.5 text-xs"
+                      className="w-full rounded-lg border border-zinc-300 px-2.5 py-1.5 text-xs dark:border-zinc-700"
                     />
                   </label>
                 </div>
 
                 {/* Status Actions */}
-                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-200 pt-4">
-                  <div className="text-sm font-bold text-zinc-900">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-200 pt-4 dark:border-zinc-800">
+                  <div className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
                     Computed Total:{" "}
                     <span className="font-mono">
                       {formatBdt(
@@ -796,7 +796,7 @@ export function OrdersManager() {
                       type="button"
                       disabled={saving}
                       onClick={() => handleSaveOrder()}
-                      className="rounded-lg border border-zinc-300 bg-white px-3.5 py-2 text-xs font-semibold text-zinc-800 hover:bg-zinc-50 disabled:opacity-60"
+                      className="rounded-lg border border-zinc-300 bg-white px-3.5 py-2 text-xs font-semibold text-zinc-800 hover:bg-zinc-50 disabled:opacity-60 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
                     >
                       Save Changes
                     </button>
@@ -815,7 +815,7 @@ export function OrdersManager() {
                           type="button"
                           disabled={saving}
                           onClick={() => handleSaveOrder("CANCELLED")}
-                          className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2 text-xs font-semibold text-red-700 hover:bg-red-100 disabled:opacity-60"
+                          className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2 text-xs font-semibold text-red-700 hover:bg-red-100 disabled:opacity-60 dark:border-red-800/60 dark:bg-red-950/50 dark:text-red-400"
                         >
                           Cancel Order
                         </button>
@@ -838,7 +838,7 @@ export function OrdersManager() {
                               className={`rounded-lg px-3 py-2 text-xs font-semibold transition disabled:opacity-60 ${
                                 st === "DELIVERED"
                                   ? "bg-emerald-600 text-white hover:bg-emerald-700"
-                                  : "bg-zinc-900 text-white hover:bg-zinc-800"
+                                  : "bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
                               }`}
                             >
                               {ORDER_STATUS_LABELS[st]}

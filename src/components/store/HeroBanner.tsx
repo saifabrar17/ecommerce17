@@ -29,7 +29,7 @@ export function HeroBanner({
 
   if (banners.length === 0) {
     return (
-      <section className="relative overflow-hidden rounded-3xl border border-zinc-200 bg-zinc-900 px-6 py-12 text-white shadow-sm sm:px-10 sm:py-16 lg:px-14">
+      <section className="relative overflow-hidden rounded-3xl border border-zinc-200 bg-zinc-900 px-6 py-12 text-white shadow-sm sm:px-10 sm:py-16 lg:px-14 dark:border-zinc-800">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-amber-400/15 blur-3xl"
@@ -112,7 +112,7 @@ export function HeroBanner({
   return (
     <section
       aria-label="Featured campaigns"
-      className="relative overflow-hidden rounded-3xl border border-zinc-200 bg-zinc-900 text-white shadow-sm"
+      className="relative overflow-hidden rounded-3xl border border-zinc-200 bg-zinc-900 text-white shadow-sm dark:border-zinc-800"
     >
       <div className="relative min-h-[20rem] sm:min-h-[24rem]">
         {banners.map((banner, idx) => {

@@ -13,7 +13,7 @@ import { useToast } from "@/components/admin/ToastProvider";
 
 function RequiredMark() {
   return (
-    <span className="ml-0.5 text-red-600" aria-hidden="true">
+    <span className="ml-0.5 text-red-600 dark:text-red-400" aria-hidden="true">
       *
     </span>
   );
@@ -530,11 +530,11 @@ export function ProductForm({
           <div>
             <Link
               href="/admin/products"
-              className="text-xs font-medium text-zinc-500 hover:text-zinc-900"
+              className="text-xs font-medium text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
             >
               &larr; Back to Products
             </Link>
-            <h1 className="mt-1 text-2xl font-semibold tracking-tight text-zinc-900">
+            <h1 className="mt-1 text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
               {isEditing ? `Edit: ${initialProduct?.name}` : "Create New Product"}
             </h1>
           </div>
@@ -542,7 +542,7 @@ export function ProductForm({
           <button
             type="submit"
             disabled={saving}
-            className="rounded-lg bg-zinc-900 px-5 py-2.5 text-sm font-medium text-white hover:bg-zinc-800 disabled:opacity-50"
+            className="rounded-lg bg-zinc-900 px-5 py-2.5 text-sm font-medium text-white hover:bg-zinc-800 disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
           >
             {saving ? "Saving..." : isEditing ? "Save Changes" : "Create Product"}
           </button>
@@ -550,11 +550,11 @@ export function ProductForm({
       )}
 
       {/* Tab Bar */}
-      <div className="rounded-xl border border-zinc-200 bg-white shadow-xs">
+      <div className="rounded-xl border border-zinc-200 bg-white shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
         <div
           role="tablist"
           aria-label="Product editor sections"
-          className="flex overflow-x-auto border-b border-zinc-200 px-2"
+          className="flex overflow-x-auto border-b border-zinc-200 px-2 dark:border-zinc-800"
         >
           {TABS.map((tab) => {
             const selected = activeTab === tab.key;
@@ -568,8 +568,8 @@ export function ProductForm({
                 onClick={() => setActiveTab(tab.key)}
                 className={`relative shrink-0 px-4 py-3.5 text-sm font-medium transition-colors ${
                   selected
-                    ? "text-zinc-900 after:absolute after:inset-x-2 after:bottom-0 after:border-b-2 after:border-zinc-900"
-                    : "text-zinc-500 hover:text-zinc-800"
+                    ? "text-zinc-900 after:absolute after:inset-x-2 after:bottom-0 after:border-b-2 after:border-zinc-900 dark:text-zinc-100"
+                    : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200"
                 }`}
               >
                 {tab.label}
@@ -587,7 +587,7 @@ export function ProductForm({
         >
           <div className="grid gap-5 sm:grid-cols-2">
             <div className="sm:col-span-2">
-              <label htmlFor="p-name" className="mb-1 block text-sm font-medium text-zinc-700">
+              <label htmlFor="p-name" className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
                 Product Name
                 <RequiredMark />
               </label>
@@ -602,12 +602,12 @@ export function ProductForm({
                   if (!slugTouched) setSlug(slugify(val));
                 }}
                 placeholder="e.g. Xiaomi 14 Ultra 5G (CN/Global)"
-                className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-900"
+                className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-900 dark:border-zinc-700 dark:text-zinc-100"
               />
             </div>
 
             <div>
-              <label htmlFor="p-slug" className="mb-1 block text-sm font-medium text-zinc-700">
+              <label htmlFor="p-slug" className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
                 Slug
                 <RequiredMark />
               </label>
@@ -620,12 +620,12 @@ export function ProductForm({
                   setSlugTouched(true);
                   setSlug(e.target.value);
                 }}
-                className="w-full rounded-lg border border-zinc-300 px-3 py-2 font-mono text-sm text-zinc-900"
+                className="w-full rounded-lg border border-zinc-300 px-3 py-2 font-mono text-sm text-zinc-900 dark:border-zinc-700 dark:text-zinc-100"
               />
             </div>
 
             <div>
-              <label htmlFor="p-code" className="mb-1 block text-sm font-medium text-zinc-700">
+              <label htmlFor="p-code" className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
                 Product Code (SKU)
                 <RequiredMark />
               </label>
@@ -636,12 +636,12 @@ export function ProductForm({
                 value={productCode}
                 onChange={(e) => setProductCode(e.target.value)}
                 placeholder="BNF-XM14U"
-                className="w-full rounded-lg border border-zinc-300 px-3 py-2 font-mono text-sm text-zinc-900"
+                className="w-full rounded-lg border border-zinc-300 px-3 py-2 font-mono text-sm text-zinc-900 dark:border-zinc-700 dark:text-zinc-100"
               />
             </div>
 
             <div>
-              <label htmlFor="p-cat" className="mb-1 block text-sm font-medium text-zinc-700">
+              <label htmlFor="p-cat" className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
                 Category
                 <RequiredMark />
               </label>
@@ -650,7 +650,7 @@ export function ProductForm({
                 required
                 value={categoryId}
                 onChange={(e) => setCategoryId(e.target.value)}
-                className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900"
+                className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
               >
                 {categories.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -661,7 +661,7 @@ export function ProductForm({
             </div>
 
             <div>
-              <label htmlFor="p-brand" className="mb-1 block text-sm font-medium text-zinc-700">
+              <label htmlFor="p-brand" className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
                 Brand
                 <RequiredMark />
               </label>
@@ -670,7 +670,7 @@ export function ProductForm({
                 required
                 value={brandId}
                 onChange={(e) => setBrandId(e.target.value)}
-                className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900"
+                className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
               >
                 {brands.map((b) => (
                   <option key={b.id} value={b.id}>
@@ -681,7 +681,7 @@ export function ProductForm({
             </div>
 
             <div>
-              <label htmlFor="p-reg" className="mb-1 block text-sm font-medium text-zinc-700">
+              <label htmlFor="p-reg" className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
                 Regular Price (BDT)
                 <RequiredMark />
               </label>
@@ -692,12 +692,12 @@ export function ProductForm({
                 required
                 value={regularPrice}
                 onChange={(e) => setRegularPrice(e.target.value)}
-                className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-900"
+                className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-900 dark:border-zinc-700 dark:text-zinc-100"
               />
             </div>
 
             <div>
-              <label htmlFor="p-sale" className="mb-1 block text-sm font-medium text-zinc-700">
+              <label htmlFor="p-sale" className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
                 Sale Price (BDT)
               </label>
               <input
@@ -707,12 +707,12 @@ export function ProductForm({
                 value={salePrice}
                 onChange={(e) => setSalePrice(e.target.value)}
                 placeholder="Optional discounted price"
-                className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-900"
+                className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-900 dark:border-zinc-700 dark:text-zinc-100"
               />
             </div>
 
             <div>
-              <label htmlFor="p-mode" className="mb-1 block text-sm font-medium text-zinc-700">
+              <label htmlFor="p-mode" className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
                 Fulfillment Mode
                 <RequiredMark />
               </label>
@@ -724,7 +724,7 @@ export function ProductForm({
                     e.target.value as "IN_STOCK" | "PRE_BOOK" | "OUT_OF_STOCK"
                   )
                 }
-                className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900"
+                className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
               >
                 <option value="IN_STOCK">IN_STOCK</option>
                 <option value="PRE_BOOK">PRE_BOOK</option>
@@ -733,7 +733,7 @@ export function ProductForm({
             </div>
 
             <div>
-              <label htmlFor="p-eta" className="mb-1 block text-sm font-medium text-zinc-700">
+              <label htmlFor="p-eta" className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
                 Pre-Book ETA Text
               </label>
               <input
@@ -742,26 +742,26 @@ export function ProductForm({
                 value={preBookEtaText}
                 onChange={(e) => setPreBookEtaText(e.target.value)}
                 placeholder="e.g. 12–18 Days (Air Cargo)"
-                className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-900"
+                className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-900 dark:border-zinc-700 dark:text-zinc-100"
               />
             </div>
 
             <div className="flex flex-wrap gap-6 pt-2 sm:col-span-2">
-              <label className="flex items-center gap-2 text-sm text-zinc-700">
+              <label className="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
                 <input
                   type="checkbox"
                   checked={isPublished}
                   onChange={(e) => setIsPublished(e.target.checked)}
-                  className="h-4 w-4 rounded border-zinc-300 accent-zinc-900"
+                  className="h-4 w-4 rounded border-zinc-300 accent-zinc-900 dark:border-zinc-700"
                 />
                 Published on storefront
               </label>
-              <label className="flex items-center gap-2 text-sm text-zinc-700">
+              <label className="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
                 <input
                   type="checkbox"
                   checked={isFeatured}
                   onChange={(e) => setIsFeatured(e.target.checked)}
-                  className="h-4 w-4 rounded border-zinc-300 accent-zinc-900"
+                  className="h-4 w-4 rounded border-zinc-300 accent-zinc-900 dark:border-zinc-700"
                 />
                 Featured product
               </label>
@@ -778,14 +778,14 @@ export function ProductForm({
         >
           <div>
             <div className="mb-2 flex items-center justify-between">
-              <span className="text-sm font-medium text-zinc-700">
+              <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
                 Key Features (4–6 concise bullets)
               </span>
               {keyFeatures.length < 8 && (
                 <button
                   type="button"
                   onClick={() => setKeyFeatures((prev) => [...prev, ""])}
-                  className="rounded border border-zinc-300 px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-50"
+                  className="rounded border border-zinc-300 px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
                 >
                   + Add Bullet
                 </button>
@@ -803,7 +803,7 @@ export function ProductForm({
                       )
                     }
                     placeholder={`Feature bullet #${idx + 1}`}
-                    className="flex-1 rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-900"
+                    className="flex-1 rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-900 dark:border-zinc-700 dark:text-zinc-100"
                   />
                   {keyFeatures.length > 1 && (
                     <button
@@ -811,7 +811,7 @@ export function ProductForm({
                       onClick={() =>
                         setKeyFeatures((prev) => prev.filter((_, i) => i !== idx))
                       }
-                      className="rounded-lg border border-zinc-200 px-3 text-xs text-zinc-500 hover:bg-zinc-100"
+                      className="rounded-lg border border-zinc-200 px-3 text-xs text-zinc-500 hover:bg-zinc-100 dark:border-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-800"
                     >
                       Remove
                     </button>
@@ -822,7 +822,7 @@ export function ProductForm({
           </div>
 
           <div>
-            <label htmlFor="p-desc" className="mb-1 block text-sm font-medium text-zinc-700">
+            <label htmlFor="p-desc" className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
               Detailed Description
               <RequiredMark />
             </label>
@@ -833,13 +833,13 @@ export function ProductForm({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Write detailed product overview, box contents, and China/Global version notes..."
-              className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-900"
+              className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-900 dark:border-zinc-700 dark:text-zinc-100"
             />
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label htmlFor="p-warranty" className="mb-1 block text-sm font-medium text-zinc-700">
+              <label htmlFor="p-warranty" className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
                 Warranty Info
               </label>
               <input
@@ -848,11 +848,11 @@ export function ProductForm({
                 value={warrantyInfo}
                 onChange={(e) => setWarrantyInfo(e.target.value)}
                 placeholder="e.g. 12 Months Official/Seller Warranty"
-                className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-900"
+                className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-900 dark:border-zinc-700 dark:text-zinc-100"
               />
             </div>
             <div>
-              <label htmlFor="p-auth" className="mb-1 block text-sm font-medium text-zinc-700">
+              <label htmlFor="p-auth" className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
                 Authenticity Note
               </label>
               <input
@@ -861,7 +861,7 @@ export function ProductForm({
                 value={authenticityNote}
                 onChange={(e) => setAuthenticityNote(e.target.value)}
                 placeholder="e.g. 100% Authentic Sealed Box from China"
-                className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-900"
+                className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-900 dark:border-zinc-700 dark:text-zinc-100"
               />
             </div>
           </div>
@@ -876,17 +876,17 @@ export function ProductForm({
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-sm font-semibold text-zinc-900">
+              <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                 Variants &amp; Admin Landed Cost Calculator (RMB &rarr; BDT)
               </h2>
-              <p className="text-xs text-zinc-500">
+              <p className="text-xs text-zinc-500 dark:text-zinc-400">
                 Costing fields are admin-only and hidden from the public storefront.
               </p>
             </div>
             <button
               type="button"
               onClick={() => setVariants((prev) => [...prev, createEmptyVariant()])}
-              className="rounded-lg border border-zinc-300 px-3 py-1.5 text-xs font-medium text-zinc-800 hover:bg-zinc-50"
+              className="rounded-lg border border-zinc-300 px-3 py-1.5 text-xs font-medium text-zinc-800 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
             >
               + Add Variant
             </button>
@@ -907,10 +907,10 @@ export function ProductForm({
               return (
                 <div
                   key={v.id ?? `new-${idx}`}
-                  className="rounded-xl border border-zinc-200 bg-zinc-50/60 p-4 space-y-4"
+                  className="rounded-xl border border-zinc-200 bg-zinc-50/60 p-4 space-y-4 dark:border-zinc-800 dark:bg-zinc-800/40"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                       Variant #{idx + 1}
                     </span>
                     {variants.length > 1 && (
@@ -919,7 +919,7 @@ export function ProductForm({
                         onClick={() =>
                           setVariants((prev) => prev.filter((_, i) => i !== idx))
                         }
-                        className="text-xs font-medium text-red-600 hover:underline"
+                        className="text-xs font-medium text-red-600 hover:underline dark:text-red-400"
                       >
                         Remove Variant
                       </button>
@@ -928,7 +928,7 @@ export function ProductForm({
 
                   <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
                     <div className="sm:col-span-2">
-                      <label className="mb-1 block text-xs font-medium text-zinc-700">
+                      <label className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
                         Label (Color / Storage / Region)
                         <RequiredMark />
                       </label>
@@ -938,11 +938,11 @@ export function ProductForm({
                         value={v.label}
                         onChange={(e) => updateVariant(idx, { label: e.target.value })}
                         placeholder="Black / 12GB+256GB / Global"
-                        className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm"
+                        className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm dark:border-zinc-700 dark:bg-zinc-900"
                       />
                     </div>
                     <div>
-                      <label className="mb-1 block text-xs font-medium text-zinc-700">
+                      <label className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
                         SKU
                         <RequiredMark />
                       </label>
@@ -952,11 +952,11 @@ export function ProductForm({
                         value={v.sku}
                         onChange={(e) => updateVariant(idx, { sku: e.target.value })}
                         placeholder="SKU-001"
-                        className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-1.5 font-mono text-sm"
+                        className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-1.5 font-mono text-sm dark:border-zinc-700 dark:bg-zinc-900"
                       />
                     </div>
                     <div>
-                      <label className="mb-1 block text-xs font-medium text-zinc-700">
+                      <label className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
                         Price Override (BDT)
                       </label>
                       <input
@@ -967,11 +967,11 @@ export function ProductForm({
                           updateVariant(idx, { priceOverride: e.target.value })
                         }
                         placeholder="Optional"
-                        className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm"
+                        className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm dark:border-zinc-700 dark:bg-zinc-900"
                       />
                     </div>
                     <div>
-                      <label className="mb-1 block text-xs font-medium text-zinc-700">
+                      <label className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
                         Stock Qty
                       </label>
                       <input
@@ -979,11 +979,11 @@ export function ProductForm({
                         min={0}
                         value={v.stockQty}
                         onChange={(e) => updateVariant(idx, { stockQty: e.target.value })}
-                        className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm"
+                        className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm dark:border-zinc-700 dark:bg-zinc-900"
                       />
                     </div>
                     <div>
-                      <label className="mb-1 block text-xs font-medium text-zinc-700">
+                      <label className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
                         Warranty (Months)
                       </label>
                       <input
@@ -993,25 +993,25 @@ export function ProductForm({
                         onChange={(e) =>
                           updateVariant(idx, { warrantyMonths: e.target.value })
                         }
-                        className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm"
+                        className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm dark:border-zinc-700 dark:bg-zinc-900"
                       />
                     </div>
                   </div>
 
                   <div className="flex flex-wrap items-center gap-6">
-                    <label className="flex items-center gap-2 text-xs font-medium text-zinc-700">
+                    <label className="flex items-center gap-2 text-xs font-medium text-zinc-700 dark:text-zinc-300">
                       <input
                         type="checkbox"
                         checked={v.requiresSerial}
                         onChange={(e) =>
                           updateVariant(idx, { requiresSerial: e.target.checked })
                         }
-                        className="h-4 w-4 rounded border-zinc-300 accent-zinc-900"
+                        className="h-4 w-4 rounded border-zinc-300 accent-zinc-900 dark:border-zinc-700"
                       />
                       Requires IMEI / Serial Number tracking
                     </label>
                     <div className="flex items-center gap-2">
-                      <label className="text-xs font-medium text-zinc-700">
+                      <label className="text-xs font-medium text-zinc-700 dark:text-zinc-300">
                         Pre-Book Limit:
                       </label>
                       <input
@@ -1022,19 +1022,19 @@ export function ProductForm({
                           updateVariant(idx, { preBookLimit: e.target.value })
                         }
                         placeholder="Unlimited"
-                        className="w-24 rounded-lg border border-zinc-300 bg-white px-2 py-1 text-xs"
+                        className="w-24 rounded-lg border border-zinc-300 bg-white px-2 py-1 text-xs dark:border-zinc-700 dark:bg-zinc-900"
                       />
                     </div>
                   </div>
 
                   {/* Landed Cost Calculator */}
-                  <div className="rounded-lg border border-zinc-200 bg-white p-3">
-                    <div className="mb-2 text-xs font-semibold text-zinc-700">
+                  <div className="rounded-lg border border-zinc-200 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-900">
+                    <div className="mb-2 text-xs font-semibold text-zinc-700 dark:text-zinc-300">
                       Landed Cost Calculator (Admin Only)
                     </div>
                     <div className="grid gap-3 sm:grid-cols-4 lg:grid-cols-6">
                       <div>
-                        <label className="mb-1 block text-[11px] text-zinc-500">
+                        <label className="mb-1 block text-[11px] text-zinc-500 dark:text-zinc-400">
                           Cost (RMB ¥)
                         </label>
                         <input
@@ -1044,11 +1044,11 @@ export function ProductForm({
                           value={v.costRmb}
                           onChange={(e) => updateVariant(idx, { costRmb: e.target.value })}
                           placeholder="0.00"
-                          className="w-full rounded border border-zinc-300 px-2.5 py-1 text-sm"
+                          className="w-full rounded border border-zinc-300 px-2.5 py-1 text-sm dark:border-zinc-700"
                         />
                       </div>
                       <div>
-                        <label className="mb-1 block text-[11px] text-zinc-500">
+                        <label className="mb-1 block text-[11px] text-zinc-500 dark:text-zinc-400">
                           Rate (BDT/RMB)
                         </label>
                         <input
@@ -1060,11 +1060,11 @@ export function ProductForm({
                             updateVariant(idx, { exchangeRate: e.target.value })
                           }
                           placeholder="17.50"
-                          className="w-full rounded border border-zinc-300 px-2.5 py-1 text-sm"
+                          className="w-full rounded border border-zinc-300 px-2.5 py-1 text-sm dark:border-zinc-700"
                         />
                       </div>
                       <div>
-                        <label className="mb-1 block text-[11px] text-zinc-500">
+                        <label className="mb-1 block text-[11px] text-zinc-500 dark:text-zinc-400">
                           Shipping (BDT)
                         </label>
                         <input
@@ -1074,11 +1074,11 @@ export function ProductForm({
                           onChange={(e) =>
                             updateVariant(idx, { shippingCostBdt: e.target.value })
                           }
-                          className="w-full rounded border border-zinc-300 px-2.5 py-1 text-sm"
+                          className="w-full rounded border border-zinc-300 px-2.5 py-1 text-sm dark:border-zinc-700"
                         />
                       </div>
                       <div>
-                        <label className="mb-1 block text-[11px] text-zinc-500">
+                        <label className="mb-1 block text-[11px] text-zinc-500 dark:text-zinc-400">
                           Other/Customs (BDT)
                         </label>
                         <input
@@ -1088,22 +1088,22 @@ export function ProductForm({
                           onChange={(e) =>
                             updateVariant(idx, { otherCostBdt: e.target.value })
                           }
-                          className="w-full rounded border border-zinc-300 px-2.5 py-1 text-sm"
+                          className="w-full rounded border border-zinc-300 px-2.5 py-1 text-sm dark:border-zinc-700"
                         />
                       </div>
-                      <div className="rounded bg-zinc-50 px-3 py-1.5">
-                        <div className="text-[11px] text-zinc-500">Landed Cost</div>
-                        <div className="text-sm font-bold text-zinc-900">
+                      <div className="rounded bg-zinc-50 px-3 py-1.5 dark:bg-zinc-800/60">
+                        <div className="text-[11px] text-zinc-500 dark:text-zinc-400">Landed Cost</div>
+                        <div className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
                           {formatBdt(landedCost)}
                         </div>
                       </div>
-                      <div className="rounded bg-zinc-50 px-3 py-1.5">
-                        <div className="text-[11px] text-zinc-500">Est. Margin</div>
+                      <div className="rounded bg-zinc-50 px-3 py-1.5 dark:bg-zinc-800/60">
+                        <div className="text-[11px] text-zinc-500 dark:text-zinc-400">Est. Margin</div>
                         <div
                           className={`text-sm font-bold ${
                             marginPct !== null && marginPct < 10
-                              ? "text-red-600"
-                              : "text-emerald-700"
+                              ? "text-red-600 dark:text-red-400"
+                              : "text-emerald-700 dark:text-emerald-400"
                           }`}
                         >
                           {marginPct !== null
@@ -1127,9 +1127,9 @@ export function ProductForm({
           className="space-y-5 p-6"
         >
           {groupedSpecs.length === 0 ? (
-            <div className="rounded-lg border border-zinc-200 bg-zinc-50 p-6 text-center text-sm text-zinc-500">
+            <div className="rounded-lg border border-zinc-200 bg-zinc-50 p-6 text-center text-sm text-zinc-500 dark:border-zinc-800 dark:bg-zinc-800/60 dark:text-zinc-400">
               No spec templates defined for{" "}
-              <span className="font-medium text-zinc-800">
+              <span className="font-medium text-zinc-800 dark:text-zinc-200">
                 {selectedCategory?.name ?? "this category"}
               </span>
               .{" "}
@@ -1142,9 +1142,9 @@ export function ProductForm({
             groupedSpecs.map(([groupName, templates]) => (
               <fieldset
                 key={groupName}
-                className="rounded-xl border border-zinc-200 p-4"
+                className="rounded-xl border border-zinc-200 p-4 dark:border-zinc-800"
               >
-                <legend className="px-2 text-xs font-semibold uppercase tracking-wider text-zinc-500">
+                <legend className="px-2 text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                   {groupName}
                 </legend>
                 <div className="grid gap-4 sm:grid-cols-2">
@@ -1152,7 +1152,7 @@ export function ProductForm({
                     <div key={t.id}>
                       <label
                         htmlFor={`spec-${t.id}`}
-                        className="mb-1 block text-xs font-medium text-zinc-700"
+                        className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300"
                       >
                         {t.keyName}
                       </label>
@@ -1167,7 +1167,7 @@ export function ProductForm({
                           }))
                         }
                         placeholder={`Enter ${t.keyName}`}
-                        className="w-full rounded-lg border border-zinc-300 px-3 py-1.5 text-sm text-zinc-900"
+                        className="w-full rounded-lg border border-zinc-300 px-3 py-1.5 text-sm text-zinc-900 dark:border-zinc-700 dark:text-zinc-100"
                       />
                     </div>
                   ))}
@@ -1184,16 +1184,16 @@ export function ProductForm({
           hidden={activeTab !== "media"}
           className="space-y-5 p-6"
         >
-          <div className="flex flex-col gap-4 rounded-xl border border-dashed border-zinc-300 bg-zinc-50 p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-4 rounded-xl border border-dashed border-zinc-300 bg-zinc-50 p-5 sm:flex-row sm:items-center sm:justify-between dark:border-zinc-700 dark:bg-zinc-800/60">
             <div>
-              <h2 className="text-sm font-semibold text-zinc-900">
+              <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                 Upload Images &amp; Videos to Cloudinary
               </h2>
-              <p className="mt-0.5 text-xs text-zinc-500">
+              <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
                 Supports JPG, PNG, WebP (up to 10MB) and MP4/WebM videos (up to 50MB).
               </p>
             </div>
-            <label className="inline-flex cursor-pointer items-center justify-center rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800">
+            <label className="inline-flex cursor-pointer items-center justify-center rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200">
               {uploading ? "Uploading..." : "Choose Files"}
               <input
                 type="file"
@@ -1209,7 +1209,7 @@ export function ProductForm({
           {/* Optional direct URL add */}
           <div className="flex flex-wrap items-end gap-2">
             <div className="min-w-[240px] flex-1">
-              <label htmlFor="manual-media-url" className="mb-1 block text-xs font-medium text-zinc-600">
+              <label htmlFor="manual-media-url" className="mb-1 block text-xs font-medium text-zinc-600 dark:text-zinc-400">
                 Or add existing Media URL
               </label>
               <input
@@ -1218,14 +1218,14 @@ export function ProductForm({
                 value={manualMediaUrl}
                 onChange={(e) => setManualMediaUrl(e.target.value)}
                 placeholder="https://res.cloudinary.com/..."
-                className="w-full rounded-lg border border-zinc-300 px-3 py-1.5 text-sm"
+                className="w-full rounded-lg border border-zinc-300 px-3 py-1.5 text-sm dark:border-zinc-700"
               />
             </div>
             <select
               aria-label="Media type"
               value={manualMediaType}
               onChange={(e) => setManualMediaType(e.target.value as "IMAGE" | "VIDEO")}
-              className="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm"
+              className="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm dark:border-zinc-700 dark:bg-zinc-900"
             >
               <option value="IMAGE">Image</option>
               <option value="VIDEO">Video</option>
@@ -1233,14 +1233,14 @@ export function ProductForm({
             <button
               type="button"
               onClick={handleAddManualMedia}
-              className="rounded-lg border border-zinc-300 px-3 py-1.5 text-sm font-medium text-zinc-700 hover:bg-zinc-50"
+              className="rounded-lg border border-zinc-300 px-3 py-1.5 text-sm font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
             >
               Add URL
             </button>
           </div>
 
           {media.length === 0 ? (
-            <p className="py-6 text-center text-sm text-zinc-500">
+            <p className="py-6 text-center text-sm text-zinc-500 dark:text-zinc-400">
               No media attached yet.
             </p>
           ) : (
@@ -1249,10 +1249,10 @@ export function ProductForm({
                 <div
                   key={`${m.url}-${idx}`}
                   className={`rounded-xl border p-3 ${
-                    m.isPrimary ? "border-zinc-900 bg-zinc-50" : "border-zinc-200 bg-white"
+                    m.isPrimary ? "border-zinc-900 bg-zinc-50 dark:bg-zinc-800/60" : "border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900"
                   }`}
                 >
-                  <div className="relative aspect-video overflow-hidden rounded-lg bg-zinc-100">
+                  <div className="relative aspect-video overflow-hidden rounded-lg bg-zinc-100 dark:bg-zinc-800">
                     {m.type === "VIDEO" ? (
                       <video
                         src={m.url}
@@ -1267,7 +1267,7 @@ export function ProductForm({
                       />
                     )}
                     {m.isPrimary && (
-                      <span className="absolute left-2 top-2 rounded bg-zinc-900 px-2 py-0.5 text-[10px] font-semibold uppercase text-white">
+                      <span className="absolute left-2 top-2 rounded bg-zinc-900 px-2 py-0.5 text-[10px] font-semibold uppercase text-white dark:bg-zinc-100 dark:text-zinc-900">
                         Primary
                       </span>
                     )}
@@ -1279,7 +1279,7 @@ export function ProductForm({
                         type="button"
                         disabled={idx === 0}
                         onClick={() => moveMedia(idx, -1)}
-                        className="rounded border border-zinc-200 px-2 py-1 text-xs disabled:opacity-40"
+                        className="rounded border border-zinc-200 px-2 py-1 text-xs disabled:opacity-40 dark:border-zinc-800"
                       >
                         &larr;
                       </button>
@@ -1287,7 +1287,7 @@ export function ProductForm({
                         type="button"
                         disabled={idx === media.length - 1}
                         onClick={() => moveMedia(idx, 1)}
-                        className="rounded border border-zinc-200 px-2 py-1 text-xs disabled:opacity-40"
+                        className="rounded border border-zinc-200 px-2 py-1 text-xs disabled:opacity-40 dark:border-zinc-800"
                       >
                         &rarr;
                       </button>
@@ -1298,7 +1298,7 @@ export function ProductForm({
                         <button
                           type="button"
                           onClick={() => setPrimaryMedia(idx)}
-                          className="rounded border border-zinc-200 px-2 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-100"
+                          className="rounded border border-zinc-200 px-2 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-800"
                         >
                           Set Primary
                         </button>
@@ -1306,7 +1306,7 @@ export function ProductForm({
                       <button
                         type="button"
                         onClick={() => handleRemoveMedia(idx)}
-                        className="rounded border border-red-200 px-2 py-1 text-xs font-medium text-red-600 hover:bg-red-50"
+                        className="rounded border border-red-200 px-2 py-1 text-xs font-medium text-red-600 hover:bg-red-50 dark:border-red-800/60 dark:text-red-400 dark:hover:bg-red-950/60"
                       >
                         Delete
                       </button>
@@ -1320,13 +1320,13 @@ export function ProductForm({
       </div>
 
       {embedded && (
-        <div className="flex items-center justify-end gap-3 border-t border-zinc-200 pt-4">
+        <div className="flex items-center justify-end gap-3 border-t border-zinc-200 pt-4 dark:border-zinc-800">
           {onCancel && (
             <button
               type="button"
               disabled={saving}
               onClick={onCancel}
-              className="rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 disabled:opacity-50"
+              className="rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
             >
               Cancel
             </button>
@@ -1334,7 +1334,7 @@ export function ProductForm({
           <button
             type="submit"
             disabled={saving}
-            className="rounded-lg bg-zinc-900 px-5 py-2 text-sm font-medium text-white hover:bg-zinc-800 disabled:opacity-50"
+            className="rounded-lg bg-zinc-900 px-5 py-2 text-sm font-medium text-white hover:bg-zinc-800 disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
           >
             {saving ? "Saving..." : isEditing ? "Save Changes" : "Create Product"}
           </button>

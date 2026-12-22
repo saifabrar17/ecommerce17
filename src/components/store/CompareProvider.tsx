@@ -255,7 +255,7 @@ export function CompareProvider({ children }: { children: React.ReactNode }) {
             type="button"
             autoFocus
             onClick={() => setPendingReplace(null)}
-            className="rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50"
+            className="rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
           >
             Keep {currentCategoryName}
           </button>

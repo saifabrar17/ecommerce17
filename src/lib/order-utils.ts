@@ -131,16 +131,16 @@ export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
 };
 
 export const ORDER_STATUS_CLASSES: Record<OrderStatus, string> = {
-  PENDING_CONFIRMATION: "border-amber-200 bg-amber-50 text-amber-800",
-  CONFIRMED: "border-blue-200 bg-blue-50 text-blue-800",
-  SOURCING_CHINA: "border-indigo-200 bg-indigo-50 text-indigo-800",
-  IN_TRANSIT: "border-violet-200 bg-violet-50 text-violet-800",
-  ARRIVED_BD: "border-cyan-200 bg-cyan-50 text-cyan-800",
-  PACKED: "border-sky-200 bg-sky-50 text-sky-800",
-  SHIPPED: "border-teal-200 bg-teal-50 text-teal-800",
-  DELIVERED: "border-emerald-200 bg-emerald-50 text-emerald-800",
-  RETURNED: "border-orange-200 bg-orange-50 text-orange-800",
-  CANCELLED: "border-red-200 bg-red-50 text-red-800",
+  PENDING_CONFIRMATION: "border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800/60 dark:bg-amber-950/50 dark:text-amber-300",
+  CONFIRMED: "border-blue-200 bg-blue-50 text-blue-800 dark:border-blue-800/60 dark:bg-blue-950/50 dark:text-blue-300",
+  SOURCING_CHINA: "border-indigo-200 bg-indigo-50 text-indigo-800 dark:border-indigo-800/60 dark:bg-indigo-950/50 dark:text-indigo-300",
+  IN_TRANSIT: "border-violet-200 bg-violet-50 text-violet-800 dark:border-violet-800/60 dark:bg-violet-950/50 dark:text-violet-300",
+  ARRIVED_BD: "border-cyan-200 bg-cyan-50 text-cyan-800 dark:border-cyan-800/60 dark:bg-cyan-950/50 dark:text-cyan-300",
+  PACKED: "border-sky-200 bg-sky-50 text-sky-800 dark:border-sky-800/60 dark:bg-sky-950/50 dark:text-sky-300",
+  SHIPPED: "border-teal-200 bg-teal-50 text-teal-800 dark:border-teal-800/60 dark:bg-teal-950/50 dark:text-teal-300",
+  DELIVERED: "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-300",
+  RETURNED: "border-orange-200 bg-orange-50 text-orange-800 dark:border-orange-800/60 dark:bg-orange-950/50 dark:text-orange-300",
+  CANCELLED: "border-red-200 bg-red-50 text-red-800 dark:border-red-800/60 dark:bg-red-950/50 dark:text-red-300",
 };
 
 export const ORDER_SOURCE_LABELS: Record<OrderSource, string> = {

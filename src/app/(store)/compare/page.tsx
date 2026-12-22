@@ -91,21 +91,21 @@ async function CompareContent({
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
-      <nav aria-label="Breadcrumb" className="text-xs text-zinc-500">
+      <nav aria-label="Breadcrumb" className="text-xs text-zinc-500 dark:text-zinc-400">
         <ol className="flex flex-wrap items-center gap-1.5">
           <li>
-            <Link href="/" className="hover:text-zinc-900">
+            <Link href="/" className="hover:text-zinc-900 dark:hover:text-zinc-100">
               Home
             </Link>
           </li>
           <li aria-hidden="true">/</li>
           <li>
-            <Link href="/products" className="hover:text-zinc-900">
+            <Link href="/products" className="hover:text-zinc-900 dark:hover:text-zinc-100">
               Products
             </Link>
           </li>
           <li aria-hidden="true">/</li>
-          <li className="font-medium text-zinc-900">Compare</li>
+          <li className="font-medium text-zinc-900 dark:text-zinc-100">Compare</li>
         </ol>
       </nav>
 
@@ -126,8 +126,8 @@ export default function ComparePage(props: PageProps<"/compare">) {
     <Suspense
       fallback={
         <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6">
-          <div className="h-12 w-64 animate-pulse rounded-xl bg-zinc-200/70" />
-          <div className="h-96 animate-pulse rounded-2xl bg-zinc-200/70" />
+          <div className="h-12 w-64 animate-pulse rounded-xl bg-zinc-200/70 dark:bg-zinc-800/70" />
+          <div className="h-96 animate-pulse rounded-2xl bg-zinc-200/70 dark:bg-zinc-800/70" />
         </div>
       }
     >

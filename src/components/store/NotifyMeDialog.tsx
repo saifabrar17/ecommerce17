@@ -89,12 +89,12 @@ export function NotifyMeDialog({
           onClose();
         }
       }}
-      className="m-auto w-[min(92vw,28rem)] rounded-2xl border border-zinc-200 bg-white p-6 text-zinc-900 shadow-2xl"
+      className="m-auto w-[min(92vw,28rem)] rounded-2xl border border-zinc-200 bg-white p-6 text-zinc-900 shadow-2xl dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100"
     >
-      <h2 id={titleId} className="text-lg font-semibold text-zinc-900">
+      <h2 id={titleId} className="text-lg font-semibold text-zinc-900 dark:text-zinc-100">
         Notify Me When Back
       </h2>
-      <p className="mt-1 text-sm text-zinc-600">
+      <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
         Leave your phone number or email for <strong>{productName}</strong>
         {variantLabel ? ` (${variantLabel})` : ""}. We&apos;ll notify you as
         soon as it restocks from China.
@@ -102,7 +102,7 @@ export function NotifyMeDialog({
 
       {submitted ? (
         <div className="mt-5 space-y-4">
-          <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">
+          <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800 dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-300">
             You&apos;re on the list! We&apos;ll reach out when this item is
             available again.
           </div>
@@ -110,7 +110,7 @@ export function NotifyMeDialog({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800"
+              className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
             >
               Done
             </button>
@@ -119,12 +119,12 @@ export function NotifyMeDialog({
       ) : (
         <form onSubmit={handleSubmit} className="mt-4 space-y-4">
           {errorMsg && (
-            <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+            <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-800/60 dark:bg-red-950/50 dark:text-red-400">
               {errorMsg}
             </p>
           )}
           <label className="block space-y-1 text-sm">
-            <span className="font-medium text-zinc-800">Phone or Email</span>
+            <span className="font-medium text-zinc-800 dark:text-zinc-200">Phone or Email</span>
             <input
               type="text"
               required
@@ -132,21 +132,21 @@ export function NotifyMeDialog({
               value={contact}
               onChange={(e) => setContact(e.target.value)}
               placeholder="01XXXXXXXXX or you@example.com"
-              className="w-full rounded-xl border border-zinc-300 px-3.5 py-2.5 text-sm outline-none focus:border-zinc-900"
+              className="w-full rounded-xl border border-zinc-300 px-3.5 py-2.5 text-sm outline-none focus:border-zinc-900 dark:border-zinc-700 dark:focus:border-zinc-400"
             />
           </label>
           <div className="flex items-center justify-end gap-2">
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50"
+              className="rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800 disabled:opacity-60"
+              className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800 disabled:opacity-60 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
             >
               {submitting ? "Saving..." : "Notify Me"}
             </button>

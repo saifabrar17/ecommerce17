@@ -47,21 +47,21 @@ function ProductStrip({
     <section aria-labelledby={id} className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
             {eyebrow}
           </p>
           <h2
             id={id}
-            className="mt-1 text-xl font-bold tracking-tight text-zinc-900 sm:text-2xl"
+            className="mt-1 text-xl font-bold tracking-tight text-zinc-900 sm:text-2xl dark:text-zinc-100"
           >
             {title}
           </h2>
-          <p className="mt-0.5 text-sm text-zinc-600">{subtitle}</p>
+          <p className="mt-0.5 text-sm text-zinc-600 dark:text-zinc-400">{subtitle}</p>
         </div>
 
         <Link
           href={href}
-          className="text-sm font-semibold text-zinc-900 underline decoration-zinc-300 underline-offset-4 transition hover:decoration-zinc-900"
+          className="text-sm font-semibold text-zinc-900 underline decoration-zinc-300 underline-offset-4 transition hover:decoration-zinc-900 dark:text-zinc-100 dark:decoration-zinc-700 dark:hover:decoration-zinc-100"
         >
           View all &rarr;
         </Link>
@@ -144,19 +144,19 @@ async function HomepageContent() {
       <section aria-labelledby="categories-heading" className="space-y-5">
         <div className="flex items-end justify-between gap-3">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
               Shop Departments
             </p>
             <h2
               id="categories-heading"
-              className="mt-1 text-xl font-bold tracking-tight text-zinc-900 sm:text-2xl"
+              className="mt-1 text-xl font-bold tracking-tight text-zinc-900 sm:text-2xl dark:text-zinc-100"
             >
               Browse by Category
             </h2>
           </div>
           <Link
             href="/products"
-            className="text-sm font-semibold text-zinc-900 underline decoration-zinc-300 underline-offset-4 transition hover:decoration-zinc-900"
+            className="text-sm font-semibold text-zinc-900 underline decoration-zinc-300 underline-offset-4 transition hover:decoration-zinc-900 dark:text-zinc-100 dark:decoration-zinc-700 dark:hover:decoration-zinc-100"
           >
             All products &rarr;
           </Link>
@@ -167,21 +167,21 @@ async function HomepageContent() {
             <Link
               key={cat.id}
               href={`/products?category=${encodeURIComponent(cat.slug)}`}
-              className="group flex flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white transition hover:border-zinc-400 hover:shadow-xs"
+              className="group flex flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white transition hover:border-zinc-400 hover:shadow-xs dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-600"
             >
               <ProductVisual
                 src={cat.imageUrl}
                 alt={cat.name}
                 categorySlug={cat.slug}
                 compact
-                className="aspect-[4/3] w-full border-b border-zinc-100"
+                className="aspect-[4/3] w-full border-b border-zinc-100 dark:border-zinc-800"
                 imgClassName="h-full w-full object-contain p-3 transition-transform duration-300 group-hover:scale-105"
               />
               <div className="p-3">
-                <p className="truncate text-sm font-semibold text-zinc-900">
+                <p className="truncate text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                   {cat.name}
                 </p>
-                <p className="mt-0.5 text-xs text-zinc-500">
+                <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
                   {cat.productCount}{" "}
                   {cat.productCount === 1 ? "item" : "items"}
                 </p>
@@ -222,19 +222,19 @@ async function HomepageContent() {
       {/* Trust & Identity Strip */}
       <section
         aria-label="Why shop with Buynify"
-        className="rounded-3xl border border-zinc-200 bg-white p-6 shadow-xs sm:p-8"
+        className="rounded-3xl border border-zinc-200 bg-white p-6 shadow-xs sm:p-8 dark:border-zinc-800 dark:bg-zinc-900"
       >
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {TRUST_PILLARS.map((pillar) => (
             <div key={pillar.title} className="flex items-start gap-3.5">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-zinc-200 bg-zinc-50 text-zinc-900">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-zinc-200 bg-zinc-50 text-zinc-900 dark:border-zinc-800 dark:bg-zinc-800/60 dark:text-zinc-100">
                 {pillar.icon}
               </div>
               <div>
-                <h3 className="text-sm font-semibold text-zinc-900">
+                <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                   {pillar.title}
                 </h3>
-                <p className="mt-1 text-xs leading-relaxed text-zinc-600">
+                <p className="mt-1 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
                   {pillar.description}
                 </p>
               </div>
@@ -249,15 +249,15 @@ async function HomepageContent() {
 function HomepageSkeleton() {
   return (
     <div className="mx-auto max-w-7xl space-y-12 px-4 py-6 sm:px-6 sm:py-8">
-      <div className="h-80 animate-pulse rounded-3xl bg-zinc-200/70" />
+      <div className="h-80 animate-pulse rounded-3xl bg-zinc-200/70 dark:bg-zinc-800/70" />
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         {Array.from({ length: 6 }).map((_, i) => (
-          <div key={i} className="h-36 animate-pulse rounded-2xl bg-zinc-200/70" />
+          <div key={i} className="h-36 animate-pulse rounded-2xl bg-zinc-200/70 dark:bg-zinc-800/70" />
         ))}
       </div>
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {Array.from({ length: 4 }).map((_, i) => (
-          <div key={i} className="h-80 animate-pulse rounded-2xl bg-zinc-200/70" />
+          <div key={i} className="h-80 animate-pulse rounded-2xl bg-zinc-200/70 dark:bg-zinc-800/70" />
         ))}
       </div>
     </div>

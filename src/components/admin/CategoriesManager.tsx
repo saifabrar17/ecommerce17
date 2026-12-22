@@ -244,10 +244,10 @@ export function CategoriesManager({ initialCategories }: CategoriesManagerProps)
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">
+          <h1 className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
             Categories &amp; Spec Templates
           </h1>
-          <p className="mt-1 text-sm text-zinc-500">
+          <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
             Manage product categories and define reusable spec keys for Product Detail and
             Compare views.
           </p>
@@ -255,16 +255,16 @@ export function CategoriesManager({ initialCategories }: CategoriesManagerProps)
         <button
           type="button"
           onClick={openCreateCategory}
-          className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800"
+          className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
         >
           + Add New
         </button>
       </div>
 
       {/* Full-width Categories Table */}
-      <section className="rounded-xl border border-zinc-200 bg-white shadow-xs">
-        <div className="border-b border-zinc-200 px-5 py-4">
-          <h2 className="text-base font-semibold text-zinc-900">
+      <section className="rounded-xl border border-zinc-200 bg-white shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
+        <div className="border-b border-zinc-200 px-5 py-4 dark:border-zinc-800">
+          <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
             All Categories ({categories.length})
           </h2>
         </div>
@@ -276,7 +276,7 @@ export function CategoriesManager({ initialCategories }: CategoriesManagerProps)
           className="max-h-[420px] overflow-auto"
         >
           <table className="w-full border-collapse text-left text-sm">
-            <thead className="sticky top-0 z-10 border-b border-zinc-200 bg-zinc-50 text-xs font-semibold uppercase tracking-wider text-zinc-500">
+            <thead className="sticky top-0 z-10 border-b border-zinc-200 bg-zinc-50 text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:border-zinc-800 dark:bg-zinc-800/60 dark:text-zinc-400">
               <tr>
                 <th className="px-4 py-3">Category</th>
                 <th className="px-4 py-3">Products</th>
@@ -285,10 +285,10 @@ export function CategoriesManager({ initialCategories }: CategoriesManagerProps)
                 <th className="px-4 py-3 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-zinc-100">
+            <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
               {categories.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-4 py-8 text-center text-zinc-500">
+                  <td colSpan={5} className="px-4 py-8 text-center text-zinc-500 dark:text-zinc-400">
                     No categories yet. Click &ldquo;+ Add New&rdquo; to create your first category.
                   </td>
                 </tr>
@@ -298,23 +298,23 @@ export function CategoriesManager({ initialCategories }: CategoriesManagerProps)
                   return (
                     <tr
                       key={cat.id}
-                      className={isSelected ? "bg-zinc-50" : "hover:bg-zinc-50/70"}
+                      className={isSelected ? "bg-zinc-50 dark:bg-zinc-800/60" : "hover:bg-zinc-50/70 dark:hover:bg-zinc-800/50"}
                     >
                       <td className="px-4 py-3">
                         <button
                           type="button"
                           onClick={() => setSelectedId(cat.id)}
-                          className="text-left font-medium text-zinc-900 hover:underline"
+                          className="text-left font-medium text-zinc-900 hover:underline dark:text-zinc-100"
                         >
                           {cat.name}
                         </button>
-                        <div className="text-xs text-zinc-500">
+                        <div className="text-xs text-zinc-500 dark:text-zinc-400">
                           /{cat.slug}
                           {cat.parent ? ` • Parent: ${cat.parent.name}` : ""}
                         </div>
                       </td>
-                      <td className="px-4 py-3 text-zinc-700">{cat._count.products}</td>
-                      <td className="px-4 py-3 text-zinc-700">
+                      <td className="px-4 py-3 text-zinc-700 dark:text-zinc-300">{cat._count.products}</td>
+                      <td className="px-4 py-3 text-zinc-700 dark:text-zinc-300">
                         {cat.specTemplates.length}
                       </td>
                       <td className="px-4 py-3">
@@ -323,8 +323,8 @@ export function CategoriesManager({ initialCategories }: CategoriesManagerProps)
                           onClick={() => toggleActive(cat)}
                           className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
                             cat.isActive
-                              ? "bg-emerald-100 text-emerald-800"
-                              : "bg-zinc-100 text-zinc-600"
+                              ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300"
+                              : "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400"
                           }`}
                         >
                           {cat.isActive ? "Active" : "Hidden"}
@@ -335,21 +335,21 @@ export function CategoriesManager({ initialCategories }: CategoriesManagerProps)
                           <button
                             type="button"
                             onClick={() => setSelectedId(cat.id)}
-                            className="rounded border border-zinc-200 px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-100"
+                            className="rounded border border-zinc-200 px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-800"
                           >
                             Specs
                           </button>
                           <button
                             type="button"
                             onClick={() => startEditCategory(cat)}
-                            className="rounded border border-zinc-200 px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-100"
+                            className="rounded border border-zinc-200 px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-800"
                           >
                             Edit
                           </button>
                           <button
                             type="button"
                             onClick={() => setDeleteTarget(cat)}
-                            className="rounded border border-red-200 px-2.5 py-1 text-xs font-medium text-red-600 hover:bg-red-50"
+                            className="rounded border border-red-200 px-2.5 py-1 text-xs font-medium text-red-600 hover:bg-red-50 dark:border-red-800/60 dark:text-red-400 dark:hover:bg-red-950/60"
                           >
                             Delete
                           </button>
@@ -378,7 +378,7 @@ export function CategoriesManager({ initialCategories }: CategoriesManagerProps)
       >
         <form onSubmit={handleCategorySubmit} className="space-y-4">
           <div>
-            <label htmlFor="cat-name" className="mb-1 block text-sm font-medium text-zinc-700">
+            <label htmlFor="cat-name" className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
               Name *
             </label>
             <input
@@ -393,12 +393,12 @@ export function CategoriesManager({ initialCategories }: CategoriesManagerProps)
                 if (!slugTouched) setSlug(slugify(val));
               }}
               placeholder="e.g. Mobile Phones"
-              className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-900 outline-none focus:border-zinc-900"
+              className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-900 outline-none focus:border-zinc-900 dark:border-zinc-700 dark:text-zinc-100 dark:focus:border-zinc-400"
             />
           </div>
 
           <div>
-            <label htmlFor="cat-slug" className="mb-1 block text-sm font-medium text-zinc-700">
+            <label htmlFor="cat-slug" className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
               Slug *
             </label>
             <input
@@ -411,19 +411,19 @@ export function CategoriesManager({ initialCategories }: CategoriesManagerProps)
                 setSlug(e.target.value);
               }}
               placeholder="mobile-phones"
-              className="w-full rounded-lg border border-zinc-300 px-3 py-2 font-mono text-sm text-zinc-900 outline-none focus:border-zinc-900"
+              className="w-full rounded-lg border border-zinc-300 px-3 py-2 font-mono text-sm text-zinc-900 outline-none focus:border-zinc-900 dark:border-zinc-700 dark:text-zinc-100 dark:focus:border-zinc-400"
             />
           </div>
 
           <div>
-            <label htmlFor="cat-parent" className="mb-1 block text-sm font-medium text-zinc-700">
+            <label htmlFor="cat-parent" className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
               Parent Category
             </label>
             <select
               id="cat-parent"
               value={parentId}
               onChange={(e) => setParentId(e.target.value)}
-              className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-zinc-900"
+              className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:focus:border-zinc-400"
             >
               <option value="">None (Top-level)</option>
               {categories
@@ -437,7 +437,7 @@ export function CategoriesManager({ initialCategories }: CategoriesManagerProps)
           </div>
 
           <div>
-            <label htmlFor="cat-image" className="mb-1 block text-sm font-medium text-zinc-700">
+            <label htmlFor="cat-image" className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
               Image URL
             </label>
             <input
@@ -446,7 +446,7 @@ export function CategoriesManager({ initialCategories }: CategoriesManagerProps)
               value={imageUrl}
               onChange={(e) => setImageUrl(e.target.value)}
               placeholder="https://res.cloudinary.com/..."
-              className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-900 outline-none focus:border-zinc-900"
+              className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-900 outline-none focus:border-zinc-900 dark:border-zinc-700 dark:text-zinc-100 dark:focus:border-zinc-400"
             />
           </div>
 
@@ -456,26 +456,26 @@ export function CategoriesManager({ initialCategories }: CategoriesManagerProps)
               type="checkbox"
               checked={isActive}
               onChange={(e) => setIsActive(e.target.checked)}
-              className="h-4 w-4 rounded border-zinc-300 accent-zinc-900"
+              className="h-4 w-4 rounded border-zinc-300 accent-zinc-900 dark:border-zinc-700"
             />
-            <label htmlFor="cat-active" className="text-sm text-zinc-700">
+            <label htmlFor="cat-active" className="text-sm text-zinc-700 dark:text-zinc-300">
               Active on storefront
             </label>
           </div>
 
-          <div className="flex items-center justify-end gap-3 border-t border-zinc-200 pt-4">
+          <div className="flex items-center justify-end gap-3 border-t border-zinc-200 pt-4 dark:border-zinc-800">
             <button
               type="button"
               disabled={savingCategory}
               onClick={closeCategoryModal}
-              className="rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 disabled:opacity-50"
+              className="rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={savingCategory}
-              className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800 disabled:opacity-50"
+              className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800 disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
             >
               {savingCategory
                 ? "Saving..."
@@ -488,14 +488,14 @@ export function CategoriesManager({ initialCategories }: CategoriesManagerProps)
       </AdminModal>
 
       {/* Spec Templates Manager for Selected Category */}
-      <section className="rounded-xl border border-zinc-200 bg-white p-5 shadow-xs">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-200 pb-4">
+      <section className="rounded-xl border border-zinc-200 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-200 pb-4 dark:border-zinc-800">
           <div>
-            <h2 className="text-base font-semibold text-zinc-900">
+            <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
               Spec Template Manager
               {selectedCategory ? `: ${selectedCategory.name}` : ""}
             </h2>
-            <p className="text-xs text-zinc-500">
+            <p className="text-xs text-zinc-500 dark:text-zinc-400">
               Define grouped specification keys (e.g. Display / Screen Size) that appear on
               all products in this category.
             </p>
@@ -503,14 +503,14 @@ export function CategoriesManager({ initialCategories }: CategoriesManagerProps)
 
           {categories.length > 0 && (
             <div className="flex items-center gap-2">
-              <label htmlFor="spec-cat-select" className="text-xs font-medium text-zinc-600">
+              <label htmlFor="spec-cat-select" className="text-xs font-medium text-zinc-600 dark:text-zinc-400">
                 Category:
               </label>
               <select
                 id="spec-cat-select"
                 value={selectedId}
                 onChange={(e) => setSelectedId(e.target.value)}
-                className="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm text-zinc-900"
+                className="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
               >
                 {categories.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -529,7 +529,7 @@ export function CategoriesManager({ initialCategories }: CategoriesManagerProps)
               className="grid gap-3 sm:grid-cols-4 sm:items-end"
             >
               <div>
-                <label htmlFor="spec-group" className="mb-1 block text-xs font-medium text-zinc-700">
+                <label htmlFor="spec-group" className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
                   Group *
                 </label>
                 <input
@@ -539,11 +539,11 @@ export function CategoriesManager({ initialCategories }: CategoriesManagerProps)
                   value={specGroup}
                   onChange={(e) => setSpecGroup(e.target.value)}
                   placeholder="e.g. Display"
-                  className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-900"
+                  className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-900 dark:border-zinc-700 dark:text-zinc-100"
                 />
               </div>
               <div>
-                <label htmlFor="spec-key" className="mb-1 block text-xs font-medium text-zinc-700">
+                <label htmlFor="spec-key" className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
                   Key Name *
                 </label>
                 <input
@@ -553,11 +553,11 @@ export function CategoriesManager({ initialCategories }: CategoriesManagerProps)
                   value={specKeyName}
                   onChange={(e) => setSpecKeyName(e.target.value)}
                   placeholder="e.g. Screen Size"
-                  className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-900"
+                  className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-900 dark:border-zinc-700 dark:text-zinc-100"
                 />
               </div>
               <div>
-                <label htmlFor="spec-order" className="mb-1 block text-xs font-medium text-zinc-700">
+                <label htmlFor="spec-order" className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
                   Sort Order
                 </label>
                 <input
@@ -566,13 +566,13 @@ export function CategoriesManager({ initialCategories }: CategoriesManagerProps)
                   min={0}
                   value={specSortOrder}
                   onChange={(e) => setSpecSortOrder(e.target.value)}
-                  className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-900"
+                  className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-900 dark:border-zinc-700 dark:text-zinc-100"
                 />
               </div>
               <button
                 type="submit"
                 disabled={savingSpec}
-                className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800 disabled:opacity-50"
+                className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800 disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
               >
                 {savingSpec ? "Adding..." : "+ Add Spec Key"}
               </button>
@@ -580,7 +580,7 @@ export function CategoriesManager({ initialCategories }: CategoriesManagerProps)
 
             <div className="overflow-x-auto">
               <table className="w-full border-collapse text-left text-sm">
-                <thead className="border-b border-zinc-200 bg-zinc-50 text-xs font-semibold uppercase tracking-wider text-zinc-500">
+                <thead className="border-b border-zinc-200 bg-zinc-50 text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:border-zinc-800 dark:bg-zinc-800/60 dark:text-zinc-400">
                   <tr>
                     <th className="px-4 py-2.5">Order</th>
                     <th className="px-4 py-2.5">Group</th>
@@ -588,24 +588,24 @@ export function CategoriesManager({ initialCategories }: CategoriesManagerProps)
                     <th className="px-4 py-2.5 text-right">Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-zinc-100">
+                <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
                   {selectedCategory.specTemplates.length === 0 ? (
                     <tr>
-                      <td colSpan={4} className="px-4 py-6 text-center text-zinc-500">
+                      <td colSpan={4} className="px-4 py-6 text-center text-zinc-500 dark:text-zinc-400">
                         No spec keys defined for {selectedCategory.name} yet.
                       </td>
                     </tr>
                   ) : (
                     selectedCategory.specTemplates.map((spec) => (
                       <tr key={spec.id}>
-                        <td className="px-4 py-2.5 text-zinc-500">{spec.sortOrder}</td>
-                        <td className="px-4 py-2.5 font-medium text-zinc-900">{spec.group}</td>
-                        <td className="px-4 py-2.5 text-zinc-700">{spec.keyName}</td>
+                        <td className="px-4 py-2.5 text-zinc-500 dark:text-zinc-400">{spec.sortOrder}</td>
+                        <td className="px-4 py-2.5 font-medium text-zinc-900 dark:text-zinc-100">{spec.group}</td>
+                        <td className="px-4 py-2.5 text-zinc-700 dark:text-zinc-300">{spec.keyName}</td>
                         <td className="px-4 py-2.5 text-right">
                           <button
                             type="button"
                             onClick={() => handleDeleteSpec(spec.id)}
-                            className="rounded border border-red-200 px-2.5 py-1 text-xs font-medium text-red-600 hover:bg-red-50"
+                            className="rounded border border-red-200 px-2.5 py-1 text-xs font-medium text-red-600 hover:bg-red-50 dark:border-red-800/60 dark:text-red-400 dark:hover:bg-red-950/60"
                           >
                             Remove
                           </button>
@@ -618,7 +618,7 @@ export function CategoriesManager({ initialCategories }: CategoriesManagerProps)
             </div>
           </div>
         ) : (
-          <p className="mt-4 text-sm text-zinc-500">
+          <p className="mt-4 text-sm text-zinc-500 dark:text-zinc-400">
             Create or select a category to manage its spec templates.
           </p>
         )}

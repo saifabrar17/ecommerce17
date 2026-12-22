@@ -63,12 +63,12 @@ export function ConfirmDialog({
           onCancel();
         }
       }}
-      className="m-auto w-[min(92vw,28rem)] rounded-2xl border border-zinc-200 bg-white p-6 text-zinc-900 shadow-xl"
+      className="m-auto w-[min(92vw,28rem)] rounded-2xl border border-zinc-200 bg-white p-6 text-zinc-900 shadow-xl dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100"
     >
-      <h1 id={titleId} className="text-lg font-semibold text-zinc-900">
+      <h1 id={titleId} className="text-lg font-semibold text-zinc-900 dark:text-zinc-100">
         {title}
       </h1>
-      <p id={descId} className="mt-2 text-sm text-zinc-600">
+      <p id={descId} className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
         {description}
       </p>
 
@@ -78,7 +78,7 @@ export function ConfirmDialog({
           autoFocus
           disabled={loading}
           onClick={onCancel}
-          className="rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 disabled:opacity-50"
+          className="rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
         >
           {cancelLabel}
         </button>

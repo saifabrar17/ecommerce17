@@ -145,23 +145,23 @@ async function CatalogContent({
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
       <div>
-        <nav aria-label="Breadcrumb" className="text-xs text-zinc-500">
+        <nav aria-label="Breadcrumb" className="text-xs text-zinc-500 dark:text-zinc-400">
           <ol className="flex flex-wrap items-center gap-1.5">
             <li>
-              <Link href="/" className="hover:text-zinc-900">
+              <Link href="/" className="hover:text-zinc-900 dark:hover:text-zinc-100">
                 Home
               </Link>
             </li>
             <li aria-hidden="true">/</li>
             <li>
-              <Link href="/products" className="hover:text-zinc-900">
+              <Link href="/products" className="hover:text-zinc-900 dark:hover:text-zinc-100">
                 Products
               </Link>
             </li>
             {activeCategory && (
               <>
                 <li aria-hidden="true">/</li>
-                <li className="font-medium text-zinc-900">
+                <li className="font-medium text-zinc-900 dark:text-zinc-100">
                   {activeCategory.name}
                 </li>
               </>
@@ -169,10 +169,10 @@ async function CatalogContent({
           </ol>
         </nav>
 
-        <h1 className="mt-2 text-2xl font-bold tracking-tight text-zinc-900 sm:text-3xl">
+        <h1 className="mt-2 text-2xl font-bold tracking-tight text-zinc-900 sm:text-3xl dark:text-zinc-100">
           {heading}
         </h1>
-        <p className="mt-1 text-sm text-zinc-600">
+        <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
           Showing published items across In-Stock, Pre-Book, and Out-of-Stock
           listings so you can compare specs and check arrival ETAs.
         </p>
@@ -186,17 +186,17 @@ async function CatalogContent({
         totalResults={products.length}
       >
         {products.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-zinc-300 bg-white px-6 py-16 text-center">
-            <p className="text-base font-semibold text-zinc-900">
+          <div className="rounded-2xl border border-dashed border-zinc-300 bg-white px-6 py-16 text-center dark:border-zinc-700 dark:bg-zinc-900">
+            <p className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
               No products match these filters
             </p>
-            <p className="mt-1 text-sm text-zinc-600">
+            <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
               Try clearing a filter, broadening your price range, or searching a
               different keyword.
             </p>
             <Link
               href="/products"
-              className="mt-5 inline-flex rounded-xl bg-zinc-900 px-4 py-2 text-sm font-semibold text-white hover:bg-zinc-800"
+              className="mt-5 inline-flex rounded-xl bg-zinc-900 px-4 py-2 text-sm font-semibold text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
             >
               View All Products
             </Link>
@@ -222,14 +222,14 @@ export default function ProductsPage(props: PageProps<"/products">) {
     <Suspense
       fallback={
         <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
-          <div className="h-16 w-72 animate-pulse rounded-xl bg-zinc-200/70" />
+          <div className="h-16 w-72 animate-pulse rounded-xl bg-zinc-200/70 dark:bg-zinc-800/70" />
           <div className="flex gap-6">
-            <div className="hidden h-96 w-64 animate-pulse rounded-2xl bg-zinc-200/70 lg:block" />
+            <div className="hidden h-96 w-64 animate-pulse rounded-2xl bg-zinc-200/70 lg:block dark:bg-zinc-800/70" />
             <div className="grid flex-1 grid-cols-2 gap-4 sm:grid-cols-3">
               {Array.from({ length: 6 }).map((_, i) => (
                 <div
                   key={i}
-                  className="h-80 animate-pulse rounded-2xl bg-zinc-200/70"
+                  className="h-80 animate-pulse rounded-2xl bg-zinc-200/70 dark:bg-zinc-800/70"
                 />
               ))}
             </div>

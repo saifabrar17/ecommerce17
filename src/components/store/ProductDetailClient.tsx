@@ -148,7 +148,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
     <div className="grid gap-8 lg:grid-cols-12 lg:gap-10">
       {/* Left: Media Gallery */}
       <div className="space-y-3 lg:col-span-6">
-        <div className="relative overflow-hidden rounded-3xl border border-zinc-200 bg-white">
+        <div className="relative overflow-hidden rounded-3xl border border-zinc-200 bg-white dark:border-zinc-800">
           {activeMedia?.type === "VIDEO" ? (
             <div className="aspect-square w-full bg-zinc-950">
               <video
@@ -194,7 +194,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
               type="button"
               onClick={() => setLightboxOpen(true)}
               aria-label="Open full-screen image zoom"
-              className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-white/90 px-3 py-1.5 text-xs font-medium text-zinc-700 shadow-xs backdrop-blur-xs transition hover:bg-white hover:text-zinc-900"
+              className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-white/90 px-3 py-1.5 text-xs font-medium text-zinc-700 shadow-xs backdrop-blur-xs transition hover:bg-white hover:text-zinc-900 dark:border-zinc-800 dark:bg-zinc-900/90 dark:text-zinc-300 dark:hover:text-zinc-100"
             >
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} className="h-3.5 w-3.5" aria-hidden="true">
                 <circle cx="11" cy="11" r="7" />
@@ -223,12 +223,12 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                   aria-current={selected ? "true" : undefined}
                   className={`relative h-18 w-18 shrink-0 overflow-hidden rounded-xl border bg-white transition ${
                     selected
-                      ? "border-zinc-900 ring-2 ring-zinc-900/15"
-                      : "border-zinc-200 opacity-75 hover:opacity-100"
+                      ? "border-zinc-900 ring-2 ring-zinc-900/15 dark:ring-zinc-100/25"
+                      : "border-zinc-200 opacity-75 hover:opacity-100 dark:border-zinc-800"
                   }`}
                 >
                   {item.type === "VIDEO" ? (
-                    <span className="flex h-full w-full flex-col items-center justify-center bg-zinc-900 text-white">
+                    <span className="flex h-full w-full flex-col items-center justify-center bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900">
                       <svg viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5" aria-hidden="true">
                         <path d="M8 5v14l11-7z" />
                       </svg>
@@ -257,19 +257,19 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
         <div className="flex flex-wrap items-center gap-2">
           <Link
             href={`/products?brand=${encodeURIComponent(product.brand.slug)}`}
-            className="inline-flex items-center rounded-full border border-zinc-200 bg-white px-3 py-1 text-xs font-semibold uppercase tracking-wider text-zinc-800 transition hover:border-zinc-400"
+            className="inline-flex items-center rounded-full border border-zinc-200 bg-white px-3 py-1 text-xs font-semibold uppercase tracking-wider text-zinc-800 transition hover:border-zinc-400 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-zinc-600"
           >
             {product.brand.name}
           </Link>
           <Link
             href={`/products?category=${encodeURIComponent(product.category.slug)}`}
-            className="text-xs font-medium text-zinc-500 hover:text-zinc-900"
+            className="text-xs font-medium text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
           >
             {product.category.name}
           </Link>
         </div>
 
-        <h1 className="mt-3 text-2xl font-bold tracking-tight text-zinc-900 sm:text-3xl">
+        <h1 className="mt-3 text-2xl font-bold tracking-tight text-zinc-900 sm:text-3xl dark:text-zinc-100">
           {product.name}
         </h1>
 
@@ -280,13 +280,13 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
             etaText={product.preBookEtaText}
             size="md"
           />
-          <span className="inline-flex items-center gap-1 rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-1 font-mono text-xs text-zinc-600">
-            SKU: <strong className="text-zinc-900">{displaySku}</strong>
+          <span className="inline-flex items-center gap-1 rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-1 font-mono text-xs text-zinc-600 dark:border-zinc-800 dark:bg-zinc-800/60 dark:text-zinc-400">
+            SKU: <strong className="text-zinc-900 dark:text-zinc-100">{displaySku}</strong>
           </span>
           {product.fulfillmentMode === "IN_STOCK" &&
             selectedVariant &&
             selectedVariant.stockQty > 0 && (
-              <span className="text-xs font-medium text-emerald-700">
+              <span className="text-xs font-medium text-emerald-700 dark:text-emerald-400">
                 {selectedVariant.stockQty <= 3
                   ? `Only ${selectedVariant.stockQty} left`
                   : `${selectedVariant.stockQty} available`}
@@ -298,13 +298,13 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
         {product.reviewSummary.count > 0 && (
           <a
             href="#reviews"
-            className="mt-2.5 inline-flex w-fit items-center gap-1.5 text-xs font-medium text-zinc-700 hover:text-zinc-900"
+            className="mt-2.5 inline-flex w-fit items-center gap-1.5 text-xs font-medium text-zinc-700 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-zinc-100"
           >
             <span className="text-amber-500" aria-hidden="true">
               &#9733;
             </span>
             <span className="font-semibold">{product.reviewSummary.average}</span>
-            <span className="text-zinc-500">
+            <span className="text-zinc-500 dark:text-zinc-400">
               ({product.reviewSummary.count}{" "}
               {product.reviewSummary.count === 1 ? "review" : "reviews"})
             </span>
@@ -312,20 +312,20 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
         )}
 
         {/* Pricing */}
-        <div className="mt-5 rounded-2xl border border-zinc-200 bg-white p-4">
+        <div className="mt-5 rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
           <div className="flex flex-wrap items-baseline gap-3">
-            <span className="font-mono text-3xl font-bold text-zinc-900 tabular-nums">
+            <span className="font-mono text-3xl font-bold text-zinc-900 tabular-nums dark:text-zinc-100">
               {formatBdtPrice(effectivePrice)}
             </span>
             {compareAt !== null && (
-              <span className="font-mono text-base text-zinc-400 line-through tabular-nums">
+              <span className="font-mono text-base text-zinc-400 line-through tabular-nums dark:text-zinc-500">
                 {formatBdtPrice(compareAt)}
               </span>
             )}
             {discountPct !== null && <SavingsBadge percent={discountPct} />}
           </div>
           {product.fulfillmentMode === "PRE_BOOK" && product.preBookEtaText && (
-            <p className="mt-2 text-xs font-medium text-amber-800">
+            <p className="mt-2 text-xs font-medium text-amber-800 dark:text-amber-300">
               Estimated Arrival: {product.preBookEtaText}. Confirmed via phone
               before sourcing.
             </p>
@@ -336,11 +336,11 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
         {product.variants.length > 0 && (
           <div className="mt-5 space-y-2.5">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+              <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                 Select Variant
               </p>
               {selectedVariant && selectedVariant.warrantyMonths > 0 && (
-                <span className="text-xs text-zinc-500">
+                <span className="text-xs text-zinc-500 dark:text-zinc-400">
                   {selectedVariant.warrantyMonths} months warranty
                 </span>
               )}
@@ -362,8 +362,8 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                     onClick={() => setSelectedVariantId(variant.id)}
                     className={`flex flex-col items-start rounded-xl border p-3 text-left transition ${
                       isSelected
-                        ? "border-zinc-900 bg-zinc-900 text-white shadow-xs"
-                        : "border-zinc-200 bg-white text-zinc-900 hover:border-zinc-400"
+                        ? "border-zinc-900 bg-zinc-900 text-white shadow-xs dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900"
+                        : "border-zinc-200 bg-white text-zinc-900 hover:border-zinc-400 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:border-zinc-600"
                     }`}
                   >
                     <span className="text-xs font-semibold leading-snug">
@@ -372,14 +372,18 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                     <div className="mt-1 flex w-full items-center justify-between gap-2">
                       <span
                         className={`font-mono text-xs tabular-nums ${
-                          isSelected ? "text-zinc-200" : "text-zinc-600"
+                          isSelected
+                            ? "text-zinc-200 dark:text-zinc-700"
+                            : "text-zinc-600 dark:text-zinc-400"
                         }`}
                       >
                         {formatBdtPrice(vPrice)}
                       </span>
                       <span
                         className={`text-[10px] font-medium ${
-                          isSelected ? "text-zinc-300" : "text-zinc-500"
+                          isSelected
+                            ? "text-zinc-300 dark:text-zinc-600"
+                            : "text-zinc-500 dark:text-zinc-400"
                         }`}
                       >
                         {product.fulfillmentMode === "PRE_BOOK"
@@ -402,10 +406,10 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
         {/* Key Features */}
         {product.keyFeatures.length > 0 && (
           <div className="mt-6">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
               Key Features
             </h2>
-            <ul className="mt-2.5 space-y-2 text-sm text-zinc-700">
+            <ul className="mt-2.5 space-y-2 text-sm text-zinc-700 dark:text-zinc-300">
               {product.keyFeatures.slice(0, 6).map((feature, idx) => (
                 <li key={idx} className="flex items-start gap-2.5">
                   <svg
@@ -438,8 +442,8 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
               product.fulfillmentMode === "PRE_BOOK"
                 ? "bg-amber-600 text-white hover:bg-amber-700"
                 : isUnavailable
-                  ? "border border-zinc-900 bg-white text-zinc-900 hover:bg-zinc-100"
-                  : "bg-zinc-900 text-white hover:bg-zinc-800"
+                  ? "border border-zinc-900 bg-white text-zinc-900 hover:bg-zinc-100 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800"
+                  : "bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
             }`}
           >
             {variantOutOfStock ? "Notify Me When Back" : ctaLabel}
@@ -465,8 +469,8 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
             }
             className={`inline-flex items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-semibold transition ${
               inCompare
-                ? "border-zinc-900 bg-zinc-900 text-white"
-                : "border-zinc-300 bg-white text-zinc-800 hover:border-zinc-500 hover:bg-zinc-50"
+                ? "border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900"
+                : "border-zinc-300 bg-white text-zinc-800 hover:border-zinc-500 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-zinc-500 dark:hover:bg-zinc-800"
             }`}
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} className="h-4 w-4" aria-hidden="true">
@@ -484,21 +488,21 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
         {(product.warrantyInfo || product.authenticityNote) && (
           <div className="mt-6 grid gap-3 sm:grid-cols-2">
             {product.warrantyInfo && (
-              <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-3">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+              <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-3 dark:border-zinc-800 dark:bg-zinc-800/60">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                   Warranty
                 </p>
-                <p className="mt-1 text-xs font-medium text-zinc-800">
+                <p className="mt-1 text-xs font-medium text-zinc-800 dark:text-zinc-200">
                   {product.warrantyInfo}
                 </p>
               </div>
             )}
             {product.authenticityNote && (
-              <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-3">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+              <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-3 dark:border-zinc-800 dark:bg-zinc-800/60">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                   Authenticity
                 </p>
-                <p className="mt-1 text-xs font-medium text-zinc-800">
+                <p className="mt-1 text-xs font-medium text-zinc-800 dark:text-zinc-200">
                   {product.authenticityNote}
                 </p>
               </div>
@@ -513,22 +517,22 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
         {...({ closedby: "any" } as Record<string, string>)}
         aria-labelledby={lightboxTitleId}
         onClose={() => setLightboxOpen(false)}
-        className="m-auto max-h-[92vh] w-[min(94vw,56rem)] overflow-hidden rounded-2xl border border-zinc-200 bg-white p-0 shadow-2xl"
+        className="m-auto max-h-[92vh] w-[min(94vw,56rem)] overflow-hidden rounded-2xl border border-zinc-200 bg-white p-0 shadow-2xl dark:border-zinc-800 dark:bg-zinc-900"
       >
-        <div className="flex items-center justify-between border-b border-zinc-100 px-4 py-3">
-          <h2 id={lightboxTitleId} className="truncate text-sm font-semibold text-zinc-900">
+        <div className="flex items-center justify-between border-b border-zinc-100 px-4 py-3 dark:border-zinc-800">
+          <h2 id={lightboxTitleId} className="truncate text-sm font-semibold text-zinc-900 dark:text-zinc-100">
             {product.name}
           </h2>
           <button
             type="button"
             onClick={() => setLightboxOpen(false)}
             aria-label="Close image zoom"
-            className="rounded-lg border border-zinc-200 px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-100"
+            className="rounded-lg border border-zinc-200 px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-800"
           >
             Close &times;
           </button>
         </div>
-        <div className="flex max-h-[78vh] items-center justify-center bg-zinc-50 p-4">
+        <div className="flex max-h-[78vh] items-center justify-center bg-zinc-50 p-4 dark:bg-zinc-800/60">
           {activeMedia && activeMedia.type === "IMAGE" && (
             <img
               src={activeMedia.url}
@@ -538,7 +542,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
           )}
         </div>
         {mediaList.filter((m) => m.type === "IMAGE").length > 1 && (
-          <div className="flex items-center justify-center gap-2 border-t border-zinc-100 p-3">
+          <div className="flex items-center justify-center gap-2 border-t border-zinc-100 p-3 dark:border-zinc-800">
             {mediaList.map((m, idx) =>
               m.type === "IMAGE" ? (
                 <button
@@ -548,8 +552,8 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                   aria-label={`View image ${idx + 1}`}
                   className={`h-12 w-12 overflow-hidden rounded-lg border bg-white ${
                     idx === activeMediaIndex
-                      ? "border-zinc-900 ring-2 ring-zinc-900/20"
-                      : "border-zinc-200 opacity-70 hover:opacity-100"
+                      ? "border-zinc-900 ring-2 ring-zinc-900/20 dark:ring-zinc-100/25"
+                      : "border-zinc-200 opacity-70 hover:opacity-100 dark:border-zinc-800"
                   }`}
                 >
                   <img

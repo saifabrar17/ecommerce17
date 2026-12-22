@@ -56,11 +56,11 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
   const discountPct = getDiscountPercent(product.regularPrice, effectivePrice);
 
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-zinc-200/90 bg-white transition hover:border-zinc-300 hover:shadow-sm">
+    <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-zinc-200/90 bg-white transition hover:border-zinc-300 hover:shadow-sm dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-700">
       <div className="relative">
         <Link
           href={`/products/${product.slug}`}
-          className="block aspect-square w-full overflow-hidden border-b border-zinc-100"
+          className="block aspect-square w-full overflow-hidden border-b border-zinc-100 dark:border-zinc-800"
         >
           <ProductVisual
             src={product.primaryImageUrl}
@@ -88,45 +88,45 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
         <div className="flex items-center justify-between gap-2">
           <Link
             href={`/products?brand=${encodeURIComponent(product.brand.slug)}`}
-            className="truncate text-[11px] font-semibold uppercase tracking-wider text-zinc-500 hover:text-zinc-900"
+            className="truncate text-[11px] font-semibold uppercase tracking-wider text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
           >
             {product.brand.name}
           </Link>
-          <span className="shrink-0 font-mono text-[10px] text-zinc-400">
+          <span className="shrink-0 font-mono text-[10px] text-zinc-400 dark:text-zinc-500">
             {product.productCode}
           </span>
         </div>
 
         <Link
           href={`/products/${product.slug}`}
-          className="mt-1.5 line-clamp-2 text-sm font-semibold leading-snug text-zinc-900 transition-colors group-hover:text-zinc-700"
+          className="mt-1.5 line-clamp-2 text-sm font-semibold leading-snug text-zinc-900 transition-colors group-hover:text-zinc-700 dark:text-zinc-100 dark:group-hover:text-zinc-300"
         >
           {product.name}
         </Link>
 
         {product.fulfillmentMode === "PRE_BOOK" && product.preBookEtaText && (
-          <p className="mt-1 text-[11px] font-medium text-amber-700">
+          <p className="mt-1 text-[11px] font-medium text-amber-700 dark:text-amber-400">
             ETA: {product.preBookEtaText}
           </p>
         )}
 
         <div className="mt-auto pt-3">
           <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-            <span className="font-mono text-base font-bold text-zinc-900 tabular-nums">
+            <span className="font-mono text-base font-bold text-zinc-900 tabular-nums dark:text-zinc-100">
               {formatBdtPrice(effectivePrice)}
             </span>
             {compareAt !== null && (
-              <span className="font-mono text-xs text-zinc-400 line-through tabular-nums">
+              <span className="font-mono text-xs text-zinc-400 line-through tabular-nums dark:text-zinc-500">
                 {formatBdtPrice(compareAt)}
               </span>
             )}
           </div>
 
-          <div className="mt-3 flex items-center gap-2 border-t border-zinc-100 pt-3">
+          <div className="mt-3 flex items-center gap-2 border-t border-zinc-100 pt-3 dark:border-zinc-800">
             {product.fulfillmentMode === "OUT_OF_STOCK" ? (
               <Link
                 href={`/products/${product.slug}`}
-                className="flex-1 rounded-lg border border-zinc-900 bg-white px-3 py-1.5 text-center text-xs font-semibold text-zinc-900 transition hover:bg-zinc-100"
+                className="flex-1 rounded-lg border border-zinc-900 bg-white px-3 py-1.5 text-center text-xs font-semibold text-zinc-900 transition hover:bg-zinc-100 dark:border-zinc-300 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800"
               >
                 Notify Me
               </Link>
@@ -138,7 +138,7 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
                 className={`flex-1 rounded-lg px-3 py-1.5 text-center text-xs font-semibold text-white transition disabled:opacity-60 ${
                   product.fulfillmentMode === "PRE_BOOK"
                     ? "bg-amber-600 hover:bg-amber-700"
-                    : "bg-zinc-900 hover:bg-zinc-800"
+                    : "bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
                 }`}
               >
                 {adding
@@ -169,8 +169,8 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
               aria-pressed={inCompare}
               className={`inline-flex shrink-0 items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${
                 inCompare
-                  ? "border-zinc-900 bg-zinc-900 text-white"
-                  : "border-zinc-300 bg-white text-zinc-700 hover:border-zinc-400 hover:bg-zinc-50"
+                  ? "border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900"
+                  : "border-zinc-300 bg-white text-zinc-700 hover:border-zinc-400 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-zinc-600 dark:hover:bg-zinc-800"
               }`}
             >
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} className="h-3.5 w-3.5" aria-hidden="true">
